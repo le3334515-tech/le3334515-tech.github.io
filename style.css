@@ -408,6 +408,13 @@ dialog::backdrop{background:#000615cb;backdrop-filter:blur(8px)}
 @media(max-width:355px){.feature-info .btn{padding:0 12px;gap:5px}.slide-tabs button{font-size:12px}.ribbon span{font-size:10px}.ribbon strong{font-size:18px}}
 
 /* 抖音创作 */
+.creator-honor{width:100%;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:19px;padding:18px 0 0;text-align:left;color:var(--accent)}
+.creator-honor strong,.creator-honor small{display:block}
+.creator-honor strong{font-size:15px;font-weight:650;color:var(--text)}
+.creator-honor small{margin-top:4px;font-size:13px;color:var(--muted)}
+.creator-honor svg:last-child{margin-left:auto}
+.creator-honor:hover strong{color:var(--accent)}
+@media(max-width:840px){.creator-honor{gap:7px;margin-top:15px;padding-top:14px}.creator-honor strong{font-size:14px}.creator-honor small{font-size:12px}}
 #douyin{margin-top:clamp(66px,7vw,110px);background:var(--sub)}
 .creator-grid{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.15fr);gap:9%;align-items:center}
 .creator-profile p{font-size:16px;line-height:1.95;margin-top:16px;color:var(--muted);max-width:29em}

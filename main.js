@@ -3,7 +3,7 @@ const $ = (sel, el=document) => el.querySelector(sel);
 const $$ = (sel, el=document) => [...el.querySelectorAll(sel)];
 const icon = key => '<svg aria-hidden="true"><use href="#i-'+key+'"/></svg>';
 const file = path => window.portfolioAssets?.[path] || path;
-const imageSrc = (name,proof=false) => file('assets/'+(name.startsWith('@')?name.slice(1):(proof?'proof/':'projects/')+name)+(name.endsWith('.jpg')?'':'.webp'));
+const imageSrc = (name,proof=false) => file('assets/'+(name.startsWith('@')?name.slice(1):(proof?'proof/':'projects/')+name)+(/\.(?:jpe?g|png|webp)$/i.test(name)?'':'.webp'));
 const two = i => String(i).padStart(2,'0');
 const body = document.body, hero=$('#home'), nav=$('#nav'), menu=$('#menu'), detail=$('#detail'), zoom=$('#zoom');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -113,7 +113,7 @@ function listAwards(){
  awards=honors.filter(h=>filter==='全部'||h.type===filter);
  $('#honorfilter').innerHTML=['全部','竞赛','专利','学业'].map(c=>'<button aria-pressed="'+(filter===c)+'">'+c+'</button>').join('');
  $('#awards').innerHTML=awards.map(h=>`<button class="honor" data-proof="${h.id}">
- <img loading="lazy" src="${imageSrc(h.docs?.at(-1)||h.id,true)}" alt="">
+ <img loading="lazy" src="${imageSrc(h.docs?.at(-1)||h.img||h.id,true)}" alt="">
  <span><strong>${h.name}</strong><small>${h.note}${originalFiles.badge(h.id)}</small></span>
  <em>${h.award}</em><time>${h.year}</time>${icon('link')}</button>`).join('');
 }
@@ -141,12 +141,12 @@ function openEntry(type,id,initial){
  `<div class="result">${item.award}</div><div class="downloads"></div><p>${item.body}</p>${item.ref?'<span class="num">'+item.ref+'</span>':''}
  ${project?'<button class="smalllink" data-project="'+project.id+'">了解项目 · '+project.name+icon('arrow')+'</button>':''}`:
  `<div class="tech">${item.tech.map(t=>'<small>'+t+'</small>').join('')}</div><p>${item.text}</p>
- ${award?'<button class="smalllink" data-proof="'+award.id+'">'+icon('star')+(award.id==='patent'?'SLAM 定位 · 三份专利通知书':award.id==='bayhack'?'查看成绩截图':'查看获奖证书')+icon('arrow')+'</button>':''}
+ ${award?'<button class="smalllink" data-proof="'+award.id+'">'+icon('star')+(award.proofLabel||(award.id==='patent'?'SLAM 定位 · 三份专利通知书':award.id==='bayhack'?'查看成绩截图':'查看获奖证书'))+icon('arrow')+'</button>':''}
  ${(item.moreProof||[]).map(id=>'<button class="smalllink" data-proof="'+id+'">'+icon('star')+(id==='route'?'航线智能规划':'点云匹配融合')+' · 技术交底书'+icon('arrow')+'</button>').join('')}
  <div class="cta">${item.demo?external(url,item.type==='游戏'?'开始游戏':'在线体验','play',true):''}
  ${item.repo===false?'':external(github+item.id,item.repoLabel||'查看源码','github',!item.demo)}</div>`;
  detail.innerHTML=`<div class="modalnav">
- <span class="eyebrow">${proof?(item.year||'技术交底'):item.type}</span>
+ <span class="eyebrow">${proof?(item.year||(item.type==='专利'?'技术交底':item.type)):item.type}</span>
  ${items.length>1?`<button class="circle prev" data-turn="-1" aria-label="上一项">${icon('arrow')}</button><small>${two(position)} / ${two(items.length)}</small><button class="circle" data-turn="1" aria-label="下一项">${icon('arrow')}</button>`:''}
  <button autofocus id="close" class="circle" aria-label="关闭">${icon('x')}</button></div>
  <div class="modalbody"><div class="mediabox"></div><div class="info"><h3 id="detailtitle">${item.name}</h3>${info}</div></div>`;
@@ -156,12 +156,19 @@ function openEntry(type,id,initial){
 }
 function drawMedia(){
  const proof=mode==='proof';
- const media=proof?(current.docs||[current.id,current.second]):[current.img,current.extra];
+ const media=proof?(current.docs||[current.img||current.id,current.second]):[current.img,current.extra];
  const captions=proof?(current.captions||['证书合影','奖杯实拍']):['主图','更多画面'];
  const alt=current.alts?.[mediaIndex]|| (proof?(mediaIndex?'T-Rex 杯奖杯与奖牌':current.name+' · '+current.award):(mediaIndex?current.name+'项目图':current.alt));
  $('.mediabox').innerHTML=`<button class="media" title="放大查看" aria-label="放大查看 · ${alt}"><img class="${media[mediaIndex]}" src="${imageSrc(media[mediaIndex],proof)}" alt="${alt}"><span class="zoom-action">${icon('zoom')}放大查看</span></button>
  ${media[1]?'<div class="mediaswitch">'+captions.map((c,i)=>'<button data-media="'+i+'" aria-pressed="'+(i===mediaIndex)+'">'+c+'</button>').join('')+'</div>':''}`;
- if(proof)originalFiles.render($('.downloads',detail),media[mediaIndex],icon);
+ if(proof&&current.download){
+  const link=document.createElement('a');
+  link.href=imageSrc(media[mediaIndex],true);
+  link.download=current.download;
+  link.className='public-doc';
+  link.innerHTML=icon('dl')+'<span>下载提名原图 · PNG</span>';
+  $('.downloads',detail).replaceChildren(link);
+ }else if(proof)originalFiles.render($('.downloads',detail),media[mediaIndex],icon);
 }
 function turn(step){
  const group=collection(),pos=group.indexOf(current);
@@ -220,9 +227,23 @@ document.addEventListener('keydown',e=>{
  else if(scrollY<innerHeight*.4)changeScene(+body.dataset.scene+d)
 });
 
-function openDocumentLink(){originalFiles.followLink(openEntry)}
-openDocumentLink();
-addEventListener('hashchange',openDocumentLink);
+function openSharedEntry(){
+ const id=new URLSearchParams(location.hash.slice(1)).get('honor');
+ const honor=honors.find(h=>h.id===id);
+ if(!honor)return originalFiles.followLink(openEntry);
+ if(!awards.includes(honor)){filter='全部';listAwards()}
+ const row=$('#awards [data-proof="'+honor.id+'"]');
+ row.scrollIntoView({block:'center',behavior:'instant'});
+ row.focus({preventScroll:true});
+ openEntry('proof',honor.id);
+}
+detail.addEventListener('close',()=>{
+ if(location.hash.startsWith('#honor=')){
+  try{history.replaceState(null,'','#honors')}catch{}
+ }
+});
+openSharedEntry();
+addEventListener('hashchange',openSharedEntry);
 
 // 星光只在首屏可见时绘制。粒子独立运动，背景画面保持不变。
 (()=>{

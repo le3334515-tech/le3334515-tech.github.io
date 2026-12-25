@@ -8,6 +8,16 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'review');
+const nominationFile='assets/proof/top-player.png';
+async function verifyNominationDownload(page) {
+  const control=page.locator('#detail a[download]');
+  const [download]=await Promise.all([page.waitForEvent('download'),control.click()]);
+  assert.equal(download.suggestedFilename(),'创意与灵感奖-拯救梵高单人版-李逸枫.png');
+  const bytes=await fs.readFile(await download.path());
+  assert.ok(bytes.equals(await fs.readFile(path.join(root,nominationFile))));
+  assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),'9fd2fa660cad7873ceee615b9f4aa52dc326235f3993e177a390e978f74d7a4b');
+  await download.delete();
+}
 const viewports = {
   desktop: [1440, 900], mobile: [390, 844], laptop: [1280, 720], tablet: [820, 1180]
 };
@@ -158,6 +168,46 @@ async function review(browser, origin, name, width, height) {
       assert.equal(await page.evaluate(()=>window.copied),'58527432770');
       await page.evaluate(()=>{delete navigator.clipboard});
     });
+    await check('Top Player nomination and solo project',async()=>{
+      const row=page.locator('#awards [data-proof="top-player"]');
+      assert.ok((await row.innerText()).includes('全国仅 100 人入围线下赛'));
+      assert.ok((await row.innerText()).includes('创意与灵感奖提名'));
+      assert.equal(await row.locator('img').getAttribute('src'),nominationFile);
+      await click('#douyin [data-proof="top-player"]');
+      const img=page.locator('#detail .media img');
+      await img.evaluate(el=>el.decode());
+      assert.deepEqual(await img.evaluate(el=>[el.naturalWidth,el.naturalHeight,getComputedStyle(el).objectFit]),[2548,1464,'contain']);
+      assert.equal(await img.getAttribute('src'),nominationFile);
+      assert.equal(await page.locator('#detail .result').innerText(),'创意与灵感奖提名');
+      assert.ok((await page.locator('#detail .info').innerText()).includes('李逸枫、吴杰涛'));
+      await page.waitForTimeout(350);
+      await capture('-top-player');
+      await page.locator('#detail .media').click();
+      await page.waitForFunction(()=>document.querySelector('#zoomimg img')?.style.width);
+      assert.ok(await page.locator('#zoomimg').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1));
+      assert.equal(await page.locator('#zoomimg img').evaluate(im=>im.currentSrc),new URL(nominationFile,origin).href);
+      await page.waitForTimeout(300);
+      await capture('-top-player-full');
+      await page.locator('#exitzoom').click();
+      await verifyNominationDownload(page);
+      await page.locator('#detail [data-project="vangogh-solo"]').click();
+      assert.equal(await page.locator('#detailtitle').innerText(),'拯救梵高 · 单人版');
+      assert.equal(await page.locator('#detail .cta a').first().getAttribute('href'),'https://le3334515-tech.github.io/vangogh-solo/');
+      await img.evaluate(el=>el.decode());
+      await capture('-vangogh-solo');
+      await page.locator('#detail [data-proof="top-player"]').click();
+      assert.equal(await img.getAttribute('src'),nominationFile);
+      await page.keyboard.press('Escape');
+      await page.locator('#honorfilter button').nth(1).click();
+      await row.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.waitForTimeout(420);
+      await capture('-competitions');
+      await row.click();
+      assert.equal(await page.locator('#detailtitle').innerText(),'抖音「头号玩家」');
+      await page.keyboard.press('Escape');
+      await page.locator('#honorfilter button').first().click();
+    });
+    await page.evaluate(()=>document.querySelectorAll('dialog').forEach(d=>d.close()));
     async function inspectDialog(selector, suffix, save) {
       await check('open ' + suffix, () => click(selector));
       await page.waitForTimeout(800);
@@ -266,7 +316,7 @@ async function review(browser, origin, name, width, height) {
       await check('degree and uncropped recognition list',async()=>{
         assert.ok((await page.locator('.school').innerText()).includes('2029 届本科生'));
         assert.ok(await page.locator('.school').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-        assert.equal(await page.locator('.honor img').count(),11);
+        assert.equal(await page.locator('.honor img').count(),12);
         await page.locator('#honors [data-proof="route"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
         assert.ok(await page.locator('.honor img').evaluateAll(ims=>ims.every(im=>getComputedStyle(im).objectFit==='contain')));
         await page.waitForTimeout(550);
@@ -324,6 +374,8 @@ async function review(browser, origin, name, width, height) {
       await check('portfolio and filtering',async()=>{
         await click('#showmore button');
         assert.equal(await page.locator('#portfolio .project').count(),16);
+        assert.ok((await page.locator('#portfolio [data-project="vangogh-solo"]').innerText()).includes('创意与灵感奖提名'));
+        assert.equal(await page.locator('#portfolio [data-project="vangogh-duo"] .project-tag').count(),0);
         await page.evaluate(async()=>{
           for(const im of document.querySelectorAll('#portfolio img,#honors img')){im.loading='eager';await im.decode()}
         });
@@ -377,6 +429,19 @@ async function review(browser, origin, name, width, height) {
       await verifyAnchor('navigation');
       await capture('-douyin-nav');
     });
+    await check('direct link to Top Player nomination',async()=>{
+      await page.goto('about:blank');
+      await page.goto(origin+'/#honor=top-player',{waitUntil:'load',timeout:20000});
+      await page.locator('#detail[open] .media img').evaluate(im=>im.decode());
+      assert.equal(await page.locator('#detail .media img').getAttribute('src'),nominationFile);
+      await page.locator('#close').click();
+      await page.waitForFunction(()=>location.hash==='#honors');
+      await page.waitForTimeout(380);
+      assert.ok(await page.locator('#awards [data-proof="top-player"]').evaluate(el=>{
+        const rect=el.getBoundingClientRect();
+        return rect.top>60&&rect.bottom<innerHeight;
+      }));
+    });
   } finally {
     await context.close();
   }
@@ -424,6 +489,10 @@ async function offlineTest(browser) {
     await page.keyboard.press('Escape');
     const [resume]=await Promise.all([page.waitForEvent('download'),page.locator('#home a[download]').click()]);
     assert.ok((await fs.readFile(await resume.path())).equals(await fs.readFile(path.join(root,'assets/LI-Yifeng.pdf'))));
+    await page.locator('#awards [data-proof="top-player"]').click();
+    await page.locator('#detail .media img').evaluate(im=>im.decode());
+    assert.ok(await page.locator('#detail .media img').evaluate(im=>im.src.startsWith('data:image/png;base64,')));
+    await verifyNominationDownload(page);
     console.log('Offline file passed, including inline photos, interactions, downloads, and no network requests.');
   }finally{
     await context.close();

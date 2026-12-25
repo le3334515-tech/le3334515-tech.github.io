@@ -102,7 +102,7 @@ def main():
 
     html = re.sub(r'\b(src|href)="([^"]+)"', static_asset, html)
     index = {name: value for name, value in data.items() if name.startswith(("assets/projects/", "assets/proof/", "assets/originals/"))}
-    assert sum(key.startswith("assets/proof/") for key in index) == 20
+    assert sum(key.startswith("assets/proof/") for key in index) == 21
     assert sum(key.startswith("assets/originals/") for key in index) == 5
     init = (
         "window.portfolioAssets = " + json.dumps(index, separators=(",", ":")) + ";\n"
