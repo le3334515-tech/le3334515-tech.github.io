@@ -140,6 +140,33 @@ async function review(browser, origin, name, width, height) {
         await page.waitForFunction(()=>document.querySelector('.feature-current h2').textContent==='星跃远征');
       });
     }
+    await check('one canonical card and demo per featured app',async()=>{
+      for(const [id,title,img,deploy] of [
+        ['lingyu-bridge-bayhack','灵语桥','lingyu','lingyu-bridge'],
+        ['xuyu-chuanxin','续语传心','xuyu','xuyu-chuanxin']
+      ]){
+        const card=page.locator('#portfolio [data-project="'+id+'"]');
+        const expected='assets/projects/'+img+'.webp';
+        const url='https://le3334515-tech.github.io/'+deploy+'/';
+        await click('.slide-tabs button:has-text("'+title+'")');
+        const slide=page.locator('#slides .feature-current');
+        assert.equal(await slide.locator('h2').innerText(),title);
+        assert.equal(await slide.locator('.feature-img img').getAttribute('src'),expected);
+        assert.equal(await card.locator('img').getAttribute('src'),expected);
+        assert.equal(await slide.locator('.cta a').getAttribute('href'),url);
+        await slide.locator('.feature-img img').evaluate(img=>img.decode());
+        await page.locator('.stage').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await page.waitForTimeout(800);
+        await capture('-formal-'+img);
+        await slide.locator('.feature-img').click();
+        assert.equal(await page.locator('#detailtitle').innerText(),title);
+        assert.equal(await page.locator('#detail .media img').getAttribute('src'),expected);
+        assert.deepEqual(await page.locator('#detail .cta a').evaluateAll(as=>as.map(a=>a.href)),
+          [url,'https://github.com/le3334515-tech/'+id]);
+        await page.locator('#close').click();
+      }
+      await page.locator('.slide-tabs button').first().click();
+    });
     await check('Douyin metrics and text-only presentation',async()=>{
       const section=page.locator('#douyin');
       assert.equal(await section.locator('img,video').count(),0);
@@ -246,6 +273,12 @@ async function review(browser, origin, name, width, height) {
           await page.locator('#detail .media img').evaluate(el=>el.decode());
           assert.equal(await page.locator('#detail .media img').getAttribute('src'),path);
           await page.waitForTimeout(300);
+          if(id==='open-elbow-exoskeleton'){
+            assert.equal(await page.locator('#detailtitle').innerText(),'智愈方舟 · 双臂康复外骨骼');
+            const info=await page.locator('#detail .info').innerText();
+            for(const key of ['左手','右手跟随','训练模式','双臂外骨骼源码'])assert.ok(info.includes(key));
+            assert.ok(await page.locator('#detail').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+          }
           await capture('-'+id);
           await page.locator('#detail .media').click();
           await page.waitForFunction(()=>document.querySelector('#zoomimg img')?.style.width);
@@ -373,12 +406,17 @@ async function review(browser, origin, name, width, height) {
       await page.evaluate(()=>document.querySelectorAll('dialog').forEach(d=>d.close()));
       await check('portfolio and filtering',async()=>{
         await click('#showmore button');
-        assert.equal(await page.locator('#portfolio .project').count(),16);
+        assert.equal(await page.locator('#portfolio .project').count(),14);
         assert.ok((await page.locator('#portfolio [data-project="vangogh-solo"]').innerText()).includes('创意与灵感奖提名'));
         assert.equal(await page.locator('#portfolio [data-project="vangogh-duo"] .project-tag').count(),0);
         await page.evaluate(async()=>{
           for(const im of document.querySelectorAll('#portfolio img,#honors img')){im.loading='eager';await im.decode()}
         });
+        assert.equal(await page.locator('#portfolio [data-project="lingyu-bridge"],#portfolio [data-project="xuyu-voice"]').count(),0);
+        for(const title of ['灵语桥','续语传心']){
+          await page.fill('#search',title);
+          assert.equal(await page.locator('#portfolio .project').count(),1);
+        }
         await page.fill('#search','STM32');
         assert.equal(await page.locator('#portfolio .project').count(),2);
         await page.fill('#search','');
@@ -466,7 +504,14 @@ async function offlineTest(browser) {
     await page.locator('#douyin summary').nth(1).click();
     assert.ok((await page.locator('#douyin details[open]').innerText()).includes('2,649'));
     await page.locator('#showmore button').click();
-    assert.equal(await page.locator('.project').count(),16);
+    assert.equal(await page.locator('.project').count(),14);
+    for(const [id,img] of [['lingyu-bridge-bayhack','lingyu'],['xuyu-chuanxin','xuyu']]){
+      const same=await page.evaluate(id=>{
+        const cover=sel=>document.querySelector(sel+' [data-project="'+id+'"] img')?.src;
+        return cover('#portfolio')?.startsWith('data:image/')&&cover('#portfolio')===cover('#slides');
+      },id);
+      assert.ok(same,'offline canonical cover '+img);
+    }
     await page.evaluate(async()=>{
       for(const img of document.querySelectorAll('img')){
         img.loading='eager';

@@ -125,6 +125,7 @@ listProjects();listAwards();
 function external(url,name,sym,main=false){
  return '<a target="_blank" rel="noopener" class="btn '+(main?'primary':'glass')+'" href="'+url+'">'+icon(sym)+name+'</a>'
 }
+const demoUrl=item=>item.demo===true?base+item.id+'/':item.demo?.startsWith('https')?item.demo:base+item.demo+'/';
 function collection(){
  const items=mode==='proof'?awards:filtered;
  return items.includes(current)?items:(mode==='proof'?honors:portfolio)
@@ -136,7 +137,7 @@ function openEntry(type,id,initial){
  const items=collection(),position=items.indexOf(item)+1;
  mediaIndex=initial??(item.docs?item.docs.length-1:0);
  const project=portfolio.find(p=>p.id===item.project),award=honors.find(h=>h.id===item.proof);
- const url=item.demo===true?base+item.id+'/':item.demo?.startsWith('https')?item.demo:base+item.demo+'/';
+ const url=demoUrl(item);
  let info=proof?
  `<div class="result">${item.award}</div><div class="downloads"></div><p>${item.body}</p>${item.ref?'<span class="num">'+item.ref+'</span>':''}
  ${project?'<button class="smalllink" data-project="'+project.id+'">了解项目 · '+project.name+icon('arrow')+'</button>':''}`:
@@ -300,19 +301,19 @@ addEventListener('hashchange',openSharedEntry);
 (()=>{
  const picks=[
   ['starhop-expedition','星跃远征','独立开发  /  2D 横版动作游戏','我想让同一关有不同的过法。玩家每次闯关都可以选择随机强化，也可以和朋友联机挑战首领。作品获首届 T-Rex 杯两项一等奖、一项二等奖。','starhop','星跃远征 · 玄阙同征游戏海报'],
-  ['lingyu-bridge-bayhack','灵语桥','AI 应用  /  双人沟通','同一句话，两个人听到的意思可能很不同。我把语音识别和情绪理解放进四张画牌，让伴侣先各自表达，再一起翻牌，读懂对方。','lingyu-cards','灵语桥的四张互动牌'],
-  ['qiaohang','桥航智检','决策层负责人  /  无人机巡检','一处裂缝，下一次巡检还能找到吗？我负责航线规划与点云配准，研究如何让无人机回到同一处疑点复拍。相关发明专利申请已进入实质审查。','drone-outdoor.jpg','桥航智检无人机在灰色地砖上的整机实拍'],
-  ['xuyu-chuanxin','续语传心','独立开发  /  无障碍沟通','当对话还在继续，打完一整句话可能太慢。我让用户只输入几个关键词，就能选择、修改 AI 补全的句子，再用中文或英文朗读，随时可以打断。','xuyu-demo','续语传心的输入与朗读界面']
+  ['lingyu-bridge-bayhack','灵语桥','AI 应用  /  双人沟通','同一句话，两个人听到的意思可能很不同。我把语音识别和情绪理解放进四张画牌，让伴侣先各自表达，再一起翻牌，读懂对方。'],
+  ['qiaohang','桥航智检','决策层负责人  /  无人机巡检','一处裂缝，下一次巡检还能找到吗？我负责航线规划与点云配准，研究如何让无人机回到同一处疑点复拍。相关发明专利申请已进入实质审查。'],
+  ['xuyu-chuanxin','续语传心','独立开发  /  无障碍沟通','当对话还在继续，打完一整句话可能太慢。我让用户只输入几个关键词，就能选择、修改 AI 补全的句子，再用中文或英文朗读，随时可以打断。']
  ];
  const stage=$('.stage'),tabs=$('.slide-tabs'),toggle=$('#play-pause');
  let paused=reduced.matches,inView=false,shown=0,timer,hover=false;
  $('#slides').innerHTML=picks.map(([id,title,role,desc,img,alt],index)=>{
   const item=portfolio.find(p=>p.id===id);
-  const button=item.demo?external(base+(item.demo===true?id:item.demo)+'/',item.type==='游戏'?'开始游戏':'在线体验','play',true):
+  const button=item.demo?external(demoUrl(item),item.type==='游戏'?'开始游戏':'在线体验','play',true):
      '<button class="btn primary" data-proof="patent">'+icon('star')+'查看专利</button>';
   return `<article class="feature" aria-label="${index+1} / ${picks.length}">
    <div class="feature-info"><h2>${title}</h2><span>${role}</span><p>${desc}</p><div class="cta">${button}<button class="btn glass" data-project="${id}">项目详情${icon('arrow')}</button></div></div>
-   <button class="feature-img" data-project="${id}" aria-label="查看${title}详情"><img loading="lazy" src="${imageSrc(img)}" alt="${alt}"></button>
+   <button class="feature-img" data-project="${id}" aria-label="查看${title}详情"><img loading="lazy" src="${imageSrc(img||item.img)}" alt="${alt||item.alt}"></button>
    </article>`
  }).join('');
  tabs.innerHTML=picks.map((p,i)=>'<button data-slide="'+i+'"><span>'+two(i+1)+'</span>'+p[1]+'</button>').join('');
