@@ -150,6 +150,11 @@ async function review(browser, origin, name, width, height) {
         const url='https://le3334515-tech.github.io/'+deploy+'/';
         await click('.slide-tabs button:has-text("'+title+'")');
         const slide=page.locator('#slides .feature-current');
+        // Wait for the newly selected slide's visibility transition before reading rendered text.
+        await page.waitForFunction(title=>{
+          const node=document.querySelector('#slides .feature-current h2');
+          return node?.innerText===title && getComputedStyle(node).visibility==='visible';
+        },title);
         assert.equal(await slide.locator('h2').innerText(),title);
         assert.equal(await slide.locator('.feature-img img').getAttribute('src'),expected);
         assert.equal(await card.locator('img').getAttribute('src'),expected);
