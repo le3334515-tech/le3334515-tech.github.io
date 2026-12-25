@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#061328">
 <title>李逸枫 · Li Yifeng ｜ 个人作品集</title>
-<meta name="description" content="李逸枫，深圳职业技术大学新能源汽车工程技术专业。探索我的独立游戏、AI 沟通产品、智能车与桥梁巡检项目，以及比赛荣誉和发明专利申请。">
+<meta name="description" content="李逸枫，深圳职业技术大学新能源汽车工程技术专业 2029 届本科生。探索我的独立游戏、AI 沟通产品、智能车与桥梁巡检项目，以及比赛荣誉和发明专利申请。">
 <meta property="og:title" content="李逸枫 · 从电路到像素">
 <meta property="og:description" content="AI 应用开发 / 嵌入式系统 / 独立游戏 · 作品与荣誉">
 <meta property="og:image" content="https://le3334515-tech.github.io/assets/share.jpg">
@@ -17,6 +17,7 @@
 <link rel="preload" as="image" href="assets/scene-1.webp" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 <script defer src="content.js"></script>
+<script defer src="documents.js"></script>
 <script defer src="main.js"></script>
 </head>
 <body data-scene="0">
@@ -64,7 +65,7 @@
   <div class="name-en"><svg><use href="#i-star"/></svg><i></i>LI YIFENG</div>
   <div class="sign"><h1 id="name">李逸枫</h1><span class="seal" aria-hidden="true">枫</span></div>
   <p class="role">AI 应用开发<b></b>嵌入式系统<b></b>独立游戏</p>
-  <p class="school"><svg><use href="#i-education"/></svg>深圳职业技术大学 <span>·</span> 新能源汽车工程技术</p>
+  <p class="school"><svg><use href="#i-education"/></svg><span>深圳职业技术大学</span><i>·</i><span>新能源汽车工程技术</span><i>·</i><span>2029 届本科生</span></p>
   <div class="cta">
    <a href="#featured" class="btn primary">探索作品<svg><use href="#i-arrow"/></svg></a>
    <a href="assets/LI-Yifeng.pdf" download="李逸枫-个人简历.pdf" class="btn glass"><svg><use href="#i-dl"/></svg>下载简历</a>
@@ -124,7 +125,7 @@
   <div>
    <span class="eyebrow">04 &nbsp; / &nbsp; ABOUT ME</span>
    <h2>关于我</h2>
-   <p class="lead">我是李逸枫，深圳职业技术大学新能源汽车工程技术专业 2025 级本科生。</p>
+   <p class="lead">我是李逸枫，深圳职业技术大学新能源汽车工程技术专业 2029 届本科生。</p>
    <p>我在逸行车队调试过赛车控制板，也独立开发过像素游戏《星跃远征》。我喜欢琢磨按下一个键之后的事。角色能不能在落地的瞬间再跳起来？在「续语传心」里，说话不便的人能不能及时把想说的话念出来？</p>
    <p>我也在探索具身智能。作为桥航智检的无人机决策层负责人，我研究怎样让无人机再次找到桥底的同一处裂缝。我习惯用 AI 编程工具快速搭出原型，再根据测试和使用反馈反复调整。欢迎来 GitHub 和我交流。</p>
    <div class="cta"><a class="btn primary" href="https://github.com/le3334515-tech" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg>GitHub 主页</a><button id="copy" class="btn glass"><svg><use href="#i-copy"/></svg>复制主页链接</button></div>
@@ -142,6 +143,25 @@
 </main>
 <footer><div class="wrap"><span>© 2026 李逸枫 <b>LI YIFENG</b></span><a target="_blank" rel="noopener" href="https://github.com/le3334515-tech/le3334515-tech.github.io">本站源码 <svg><use href="#i-link"/></svg></a><a href="#home">返回顶部 ↑</a></div></footer>
 <dialog id="detail" aria-labelledby="detailtitle"></dialog>
+<dialog id="access" aria-labelledby="access-title">
+ <form autocomplete="off" novalidate>
+  <div class="modalnav">
+   <span class="eyebrow">原件下载</span>
+   <button type="button" class="circle" aria-label="关闭下载窗口" id="cancel-access"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <div class="access-body">
+   <h3 id="access-title"></h3>
+   <p class="access-note">原件包含联系信息。请输入李逸枫分享的这份文件的提取码，或直接下载已隐藏联系信息的公开版。</p>
+   <label for="file-code">文件提取码</label>
+   <input id="file-code" type="password" autocapitalize="off" spellcheck="false" autocomplete="off" aria-describedby="access-status" placeholder="粘贴提取码" required>
+   <div id="access-status" role="status"></div>
+   <div class="access-actions">
+    <button class="btn primary" id="unlock" type="submit"><svg><use href="#i-dl"/></svg>下载原件</button>
+    <a class="btn glass" id="public-download"><svg><use href="#i-dl"/></svg><span>下载公开版</span></a>
+   </div>
+  </div>
+ </form>
+</dialog>
 <dialog id="zoom" aria-label="放大查看"><div id="zoomimg"></div><div id="zoomtools"><button data-scale="-1" aria-label="缩小">−</button><button id="fit">适应屏幕</button><button data-scale="1" aria-label="放大">＋</button><button id="exitzoom" aria-label="关闭大图"><svg><use href="#i-x"/></svg></button></div></dialog>
 <div id="notice" role="status"></div>
 <noscript>请启用 JavaScript 浏览项目图片与荣誉。也可直接下载上方的简历。</noscript>

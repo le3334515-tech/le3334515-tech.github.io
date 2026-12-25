@@ -49,7 +49,7 @@ async function review(browser, origin, name, width, height) {
   const touch = name === 'tablet' || name === 'mobile';
   const context = await browser.newContext({
     viewport: { width, height }, deviceScaleFactor: 1, isMobile: touch,
-    hasTouch: touch, locale: 'zh-CN', serviceWorkers: 'block', acceptDownloads: false
+    hasTouch: touch, locale: 'zh-CN', serviceWorkers: 'block', acceptDownloads: true
   });
   try {
     // Only serve the checked-out site. Simulate empty external responses locally.
@@ -137,28 +137,105 @@ async function review(browser, origin, name, width, height) {
       await inspectDialog('#projects [data-project="starhop-expedition"]', 'project', name === 'mobile');
       await inspectDialog('#honors [data-proof="craic"]', 'award', name === 'desktop');
     }
-    if (name==='desktop'||name==='mobile') {
-      await check('patent records and related project',async()=>{
+    if(name==='desktop'||name==='mobile'){
+      // No real sharing codes are ever used by the cloud runner.
+      const crypto=require('node:crypto');
+      const fixtures=new Map();
+      for (const id of ['patent','published','exam','route','cloud']){
+        const key=crypto.randomBytes(16),iv=crypto.randomBytes(12);
+        const bytes=Buffer.from('Local test document '+id);
+        const cipher=crypto.createCipheriv('aes-128-gcm',key,iv);
+        cipher.setAAD(Buffer.from('portfolio/original/'+id));
+        const data=Buffer.concat([iv,cipher.update(bytes),cipher.final(),cipher.getAuthTag()]);
+        fixtures.set(id,{key:key.toString('base64url'),bytes});
+        await context.route('**/assets/originals/'+id+'.bin',r=>r.fulfill({contentType:'application/octet-stream',body:data}));
+      }
+      async function expectDownload(selector,expected,ext){
+        const [d]=await Promise.all([page.waitForEvent('download'),page.locator(selector).click()]);
+        assert.ok(d.suggestedFilename().endsWith(ext),d.suggestedFilename());
+        assert.ok((await fs.readFile(await d.path())).equals(expected),'Different download '+selector);
+        await d.delete();
+      }
+      async function checkCurrent(id){
+        const image=page.locator('#detail .media img');
+        await image.evaluate(el=>el.decode());
+        assert.equal(await image.getAttribute('src'),'assets/proof/'+id+'.webp');
+        assert.ok(await image.evaluate(el=>el.naturalHeight>el.naturalWidth&&getComputedStyle(el).objectFit==='contain'));
+        assert.ok(await page.locator('#detail').evaluate(el=>el.scrollWidth<=el.clientWidth));
+        const button=page.locator('#detail [data-original]');
+        assert.equal(await button.getAttribute('data-original'),id);
+        const publicPath='assets/proof/'+id+'.pdf';
+        assert.equal(await page.locator('#detail [data-public]').getAttribute('href'),publicPath);
+        await expectDownload('#detail [data-public]',await fs.readFile(path.join(root,publicPath)),'.pdf');
+        await button.click();
+        assert.equal(await page.locator('#public-download').getAttribute('href'),publicPath);
+        if(id==='route'){
+          await page.waitForTimeout(300);
+          await capture('-access');
+          await page.fill('#file-code',fixtures.get('cloud').key);
+          await page.click('#unlock');
+          await page.waitForFunction(()=>document.querySelector('#access-status').textContent.includes('不匹配'));
+        }
+        await page.fill('#file-code',fixtures.get(id).key);
+        await expectDownload('#unlock',fixtures.get(id).bytes,['cloud','route'].includes(id)?'.docx':'.pdf');
+        await page.waitForSelector('#access[open]',{state:'detached'});
+        await page.waitForFunction(()=>!document.querySelector('#file-code').value);
+      }
+      await check('degree and uncropped recognition list',async()=>{
+        assert.ok((await page.locator('.school').innerText()).includes('2029 届本科生'));
+        assert.ok(await page.locator('.school').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        assert.equal(await page.locator('.honor img').count(),11);
+        await page.locator('#honors [data-proof="route"]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        assert.ok(await page.locator('.honor img').evaluateAll(ims=>ims.every(im=>getComputedStyle(im).objectFit==='contain')));
+        await page.waitForTimeout(550);
+        await capture('-honors');
+      });
+      await check('patent records and downloads',async()=>{
         await click('#honors [data-proof="patent"]');
+        await page.locator('#detail .media img').evaluate(el=>el.decode());
         await page.waitForTimeout(350);
         await capture('-patent');
-        const media=page.locator('dialog .media img');
         for(const [i,doc] of ['patent','published','exam'].entries()){
           await page.locator('#detail [data-media="'+i+'"]').click();
-          assert.equal(await media.getAttribute('src'),'assets/proof/'+doc+'.webp');
-          await media.evaluate(x=>x.decode());
+          await checkCurrent(doc);
         }
         await page.locator('#detail [data-project="qiaohang"]').click();
         for(const doc of ['route','cloud']){
           await page.locator('#detail [data-proof="'+doc+'"]').click();
-          assert.equal(await media.getAttribute('src'),'assets/proof/'+doc+'.webp');
-          await media.evaluate(x=>x.decode());
+          await page.locator('#detail img').evaluate(el=>el.decode());
+          await page.waitForTimeout(300);
+          await capture('-'+doc);
+          await checkCurrent(doc);
           await page.locator('#detail .media').click();
+          await page.waitForFunction(()=>document.querySelector('#zoomimg img')?.style.width);
+          await page.waitForTimeout(290);
+          assert.ok(await page.locator('#zoomimg').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1));
+          if(doc==='route')await capture('-fullpage');
           await page.locator('#zoom [data-scale="1"]').click();
           await page.waitForFunction(()=>document.querySelector('#fit').textContent.includes('%'));
           await page.locator('#exitzoom').click();
           await page.locator('#detail [data-project="qiaohang"]').click();
         }
+        await page.keyboard.press('Escape');
+      });
+      await page.evaluate(()=>document.querySelectorAll('dialog').forEach(d=>d.close()));
+      await check('modeling and BayHack',async()=>{
+        await click('#honors [data-proof="modeling"]');
+        await expectDownload('#detail [data-original]',await fs.readFile(path.join(root,'assets/proof/modeling.pdf')),'.pdf');
+        await page.keyboard.press('Escape');
+        await click('#honors [data-proof="bayhack"]');
+        await page.locator('#detail .media img').evaluate(el=>el.decode());
+        assert.deepEqual(await page.locator('#detail .media img').evaluate(el=>[el.naturalWidth,el.naturalHeight]),[1302,750]);
+        await page.waitForTimeout(400);
+        await capture('-bayhack');
+        await page.keyboard.press('Escape');
+      });
+      await page.evaluate(()=>document.querySelectorAll('dialog').forEach(d=>d.close()));
+      await check('direct original link',async()=>{
+        await page.evaluate(code=>location.hash='doc=published&code='+code,fixtures.get('published').key);
+        await page.waitForSelector('#detail[open] [data-original="published"]');
+        assert.ok(!page.url().includes('code='));
+        await expectDownload('#detail [data-original]',fixtures.get('published').bytes,'.pdf');
         await page.keyboard.press('Escape');
       });
       await page.evaluate(()=>document.querySelectorAll('dialog').forEach(d=>d.close()));

@@ -76,8 +76,8 @@ function listProjects(){
  const truncate=category==='全部'&&!q&&filtered.length>6;
  const visible=truncate&&!expanded?filtered.slice(0,6):filtered;
  $('#portfolio').innerHTML=visible.map(p=>`<button class="project" data-project="${p.id}" aria-label="查看项目 ${p.name}">
- <span class="cover ${p.img}"><img loading="lazy" src="${imageSrc(p.img)}" alt="${p.alt}">${p.tag?'<small>'+p.tag+'</small>':''}</span>
- <span class="titleline">${p.name}${icon('link')}</span><span class="desc">${p.desc}</span></button>`).join('')||'<div class="empty">没有找到匹配作品<br><button data-reset>清空筛选</button></div>';
+ <span class="cover ${p.img}"><img loading="lazy" src="${imageSrc(p.img)}" alt="${p.alt}"></span>
+ <span class="titleline">${p.name}${icon('link')}</span><span class="desc">${p.desc}</span>${p.tag?'<small class="project-tag">'+p.tag+'</small>':''}</button>`).join('')||'<div class="empty">没有找到匹配作品<br><button data-reset>清空筛选</button></div>';
  $('#showmore').innerHTML=truncate?'<button class="btn glass" aria-expanded="'+expanded+'">'+(expanded?'收起作品':'查看全部 '+filtered.length+' 个项目')+icon('down')+'</button>':'';
  if(truncate&&expanded) $('#showmore svg').style.transform='rotate(180deg)';
 }
@@ -97,8 +97,8 @@ function listAwards(){
  awards=honors.filter(h=>filter==='全部'||h.type===filter);
  $('#honorfilter').innerHTML=['全部','竞赛','专利','学业'].map(c=>'<button aria-pressed="'+(filter===c)+'">'+c+'</button>').join('');
  $('#awards').innerHTML=awards.map(h=>`<button class="honor" data-proof="${h.id}">
- <img loading="lazy" class="${h.id==='bayhack'?'wide':''}" src="${imageSrc(h.docs?.at(-1)||h.id,true)}" alt="">
- <span><strong>${h.name}</strong><small>${h.note}</small></span>
+ <img loading="lazy" src="${imageSrc(h.docs?.at(-1)||h.id,true)}" alt="">
+ <span><strong>${h.name}</strong><small>${h.note}${originalFiles.badge(h.id)}</small></span>
  <em>${h.award}</em><time>${h.year}</time>${icon('link')}</button>`).join('');
 }
 $('#honorfilter').onclick=e=>{
@@ -113,16 +113,16 @@ function collection(){
  const items=mode==='proof'?awards:filtered;
  return items.includes(current)?items:(mode==='proof'?honors:portfolio)
 }
-function openEntry(type,id){
+function openEntry(type,id,initial){
  mode=type;const proof=mode==='proof';
  const item=current=(proof?honors:portfolio).find(i=>i.id===id);
  if(!item)return;
  const items=collection(),position=items.indexOf(item)+1;
- mediaIndex=item.docs?item.docs.length-1:0;
+ mediaIndex=initial??(item.docs?item.docs.length-1:0);
  const project=portfolio.find(p=>p.id===item.project),award=honors.find(h=>h.id===item.proof);
  const url=item.demo===true?base+item.id+'/':item.demo?.startsWith('https')?item.demo:base+item.demo+'/';
  let info=proof?
- `<div class="result">${item.award}</div><p>${item.body}</p>${item.ref?'<span class="num">'+item.ref+'</span>':''}
+ `<div class="result">${item.award}</div><div class="downloads"></div><p>${item.body}</p>${item.ref?'<span class="num">'+item.ref+'</span>':''}
  ${project?'<button class="smalllink" data-project="'+project.id+'">了解项目 · '+project.name+icon('arrow')+'</button>':''}`:
  `<div class="tech">${item.tech.map(t=>'<small>'+t+'</small>').join('')}</div><p>${item.text}</p>
  ${award?'<button class="smalllink" data-proof="'+award.id+'">'+icon('star')+(award.id==='patent'?'SLAM 定位 · 三份专利通知书':award.id==='bayhack'?'查看成绩截图':'查看获奖证书')+icon('arrow')+'</button>':''}
@@ -143,8 +143,9 @@ function drawMedia(){
  const media=proof?(current.docs||[current.id,current.second]):[current.img,current.extra];
  const captions=proof?(current.captions||['证书合影','奖杯实拍']):['主图','更多画面'];
  const alt=current.alts?.[mediaIndex]|| (proof?(mediaIndex?'T-Rex 杯奖杯与奖牌':current.name+' · '+current.award):(mediaIndex?current.name+'项目图':current.alt));
- $('.mediabox').innerHTML=`<button class="media" title="放大查看" aria-label="放大查看 · ${alt}"><img class="${media[mediaIndex]}" src="${imageSrc(media[mediaIndex],proof)}" alt="${alt}">${icon('zoom')}</button>
+ $('.mediabox').innerHTML=`<button class="media" title="放大查看" aria-label="放大查看 · ${alt}"><img class="${media[mediaIndex]}" src="${imageSrc(media[mediaIndex],proof)}" alt="${alt}"><span class="zoom-action">${icon('zoom')}放大查看</span></button>
  ${media[1]?'<div class="mediaswitch">'+captions.map((c,i)=>'<button data-media="'+i+'" aria-pressed="'+(i===mediaIndex)+'">'+c+'</button>').join('')+'</div>':''}`;
+ if(proof)originalFiles.render($('.downloads',detail),media[mediaIndex],icon);
 }
 function turn(step){
  const group=collection(),pos=group.indexOf(current);
@@ -196,12 +197,16 @@ box.onpointermove=e=>{if(drag){box.scrollLeft=drag[0]-e.clientX;box.scrollTop=dr
 box.onlostpointercapture=()=>drag=null;
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&nav.classList.contains('open'))toggleMenu(false);
- if(zoom.open||e.target.matches('input,textarea'))return;
+ if(zoom.open||$('#access').open||e.target.matches('input,textarea'))return;
  const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
  if(!d)return;
  if(detail.open)turn(d);
  else if(scrollY<innerHeight*.4)changeScene(+body.dataset.scene+d)
 });
+
+function openDocumentLink(){originalFiles.followLink(openEntry)}
+openDocumentLink();
+addEventListener('hashchange',openDocumentLink);
 
 // 星光只在首屏可见时绘制。粒子独立运动，背景画面保持不变。
 (()=>{
