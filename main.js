@@ -36,7 +36,7 @@ function toggleMenu(open){
  menu.setAttribute('aria-label',open?'收起导航':'展开导航');
 }
 menu.onclick=()=>toggleMenu(!nav.classList.contains('open'));
-document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!menu.contains(e.target))toggleMenu(false)});
+document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!e.composedPath().includes(menu))toggleMenu(false)});
 const navLinks=$$('nav a');
 function track(){
  $('#topbar').classList.toggle('filled',scrollY>35);
@@ -44,6 +44,19 @@ function track(){
  for(const a of navLinks){a.classList.toggle('active',a===active);if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
 }
 addEventListener('scroll',track,{passive:true});addEventListener('resize',track);track();
+// 打开带章节的分享链接时，等动态内容布局完成后再定位，避免浏览器恢复旧滚动位置。
+const startSection=navLinks.find(link=>link.hash===location.hash);
+if(startSection){
+ const alignSection=()=>{
+  if(location.hash!==startSection.hash||detail.open)return;
+  document.getElementById(startSection.hash.slice(1)).scrollIntoView({block:'start',behavior:'instant'});
+  track();
+ };
+ alignSection();
+ addEventListener('pageshow',e=>{
+  if(!e.persisted)document.fonts.ready.then(()=>requestAnimationFrame(alignSection));
+ },{once:true});
+}
 function swipe(el,callback){
  let sx=0,sy=0;
  el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});

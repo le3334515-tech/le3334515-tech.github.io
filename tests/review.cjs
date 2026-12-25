@@ -351,11 +351,31 @@ async function review(browser, origin, name, width, height) {
       await capture('-sunset');
     }
     await check('direct link to creator statistics',async()=>{
-      await page.goto(origin+'/#douyin');
-      await page.reload({waitUntil:'load'});
+      const jump=origin+'/#douyin';
+      // Test a fresh visit from the QR / PDF separately from an in-page jump and reload.
+      const verifyAnchor=async(label)=>{
+        await page.waitForTimeout(650);
+        const state=await page.evaluate(()=>({
+          top:document.querySelector('#creator-title').getBoundingClientRect().top,
+          current:document.querySelector('nav [aria-current]')?.hash,
+          hash:location.hash,y:scrollY
+        }));
+        assert.ok(state.top>60&&state.top<height-35&&state.current==='#douyin',label+' '+JSON.stringify(state));
+      };
+      await page.goto('about:blank');
+      await page.goto(jump,{waitUntil:'load',timeout:20000});
+      await capture('-douyin-link');
+      await verifyAnchor('direct link');
+      await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+      await page.reload({waitUntil:'load',timeout:20000});
+      await verifyAnchor('reload');
+      await page.evaluate(()=>{location.hash='home'});
+      await page.waitForFunction(()=>scrollY<3);
+      if(!await page.locator('#nav').isVisible())await page.locator('#menu').click();
+      await page.locator('#nav a[href="#douyin"]').click();
       await page.waitForFunction(()=>document.querySelector('#nav a[href="#douyin"]').getAttribute('aria-current')==='location');
-      const heading=await page.locator('#creator-title').boundingBox();
-      assert.ok(heading.y>60 && heading.y<height-35,'Douyin title outside viewport: '+heading.y);
+      await verifyAnchor('navigation');
+      await capture('-douyin-nav');
     });
   } finally {
     await context.close();
