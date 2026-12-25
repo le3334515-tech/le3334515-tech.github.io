@@ -41,7 +41,7 @@ async function attempt(label, action) {
   try {
     await action();
   } catch (error) {
-    failures.add(label + ' — ' + error.message.split('\n')[0]);
+    failures.add(label + ' — ' + error.message.split('\n').slice(0,7).join(' ').slice(0,420));
   }
 }
 
@@ -78,6 +78,13 @@ async function review(browser, origin, name, width, height) {
     });
 
     await check('load', () => page.goto(origin, { waitUntil: 'load', timeout: 20000 }));
+    await check('identity and landing content', async () => {
+      assert.equal(page.url(),origin+'/');
+      assert.ok((await page.title()).includes('李逸枫'));
+      assert.equal(await page.locator('main h1').innerText(),'李逸枫');
+      assert.equal(await page.locator('main section').count(),6);
+      assert.equal(await page.locator('vite-error-overlay, nextjs-portal').count(),0);
+    });
     await check('fonts', () => page.waitForFunction(() => document.fonts.status === 'loaded'));
     await page.waitForTimeout(1800);
     await capture();
@@ -143,6 +150,7 @@ async function review(browser, origin, name, width, height) {
         assert.deepEqual(await record.locator('.creator-detail b').allTextContents(),items);
       }
       await section.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.waitForTimeout(350);
       await capture('-douyin-details');
       for(const row of await section.locator('details summary').all())await row.click();
       await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text},configurable:true})});
@@ -192,11 +200,19 @@ async function review(browser, origin, name, width, height) {
           await page.locator('#detail .media').click();
           await page.waitForFunction(()=>document.querySelector('#zoomimg img')?.style.width);
           assert.ok(await page.locator('#zoomimg').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1));
-          assert.equal(await page.locator('#zoomimg img').getAttribute('src'),id==='qiaohang'?'assets/projects/drone-field.webp':path);
+          // An existing img.src is a resolved URL. Compare the full URLs for both source types.
+          const zoom=page.locator('#zoomimg img');
+          const zoomPath=id==='qiaohang'?'assets/projects/drone-field.webp':path;
+          assert.equal(await zoom.evaluate(im=>im.currentSrc),new URL(zoomPath,origin).href);
+          assert.deepEqual(await zoom.evaluate(im=>[im.naturalWidth,im.naturalHeight]),id==='qiaohang'?[1450,1086]:[w,h]);
+          await page.waitForTimeout(280);
+          await capture('-'+id+'-zoom');
           await page.locator('#exitzoom').click();
           if(id!=='qiaohang'){
             await page.locator('#detail [data-proof="challenge"]').click();
             assert.equal(await page.locator('#detail .media img').getAttribute('src'),'assets/proof/challenge.webp');
+            await page.locator('#detail .media img').evaluate(el=>el.decode());
+            assert.ok((await page.locator('#detail .result').innerText()).includes('省级铜奖'));
           }
           await page.keyboard.press('Escape');
         }
@@ -334,8 +350,65 @@ async function review(browser, origin, name, width, height) {
       await page.waitForTimeout(1250);
       await capture('-sunset');
     }
+    await check('direct link to creator statistics',async()=>{
+      await page.goto(origin+'/#douyin');
+      await page.reload({waitUntil:'load'});
+      await page.waitForFunction(()=>document.querySelector('#nav a[href="#douyin"]').getAttribute('aria-current')==='location');
+      const heading=await page.locator('#creator-title').boundingBox();
+      assert.ok(heading.y>60 && heading.y<height-35,'Douyin title outside viewport: '+heading.y);
+    });
   } finally {
     await context.close();
+  }
+}
+
+async function offlineTest(browser) {
+  const {execFileSync}=require('node:child_process');
+  const {pathToFileURL}=require('node:url');
+  const temporary=await fs.mkdtemp(path.join(require('node:os').tmpdir(),'portfolio-'));
+  const file=path.join(temporary,'offline.html');
+  const context=await browser.newContext({offline:true,acceptDownloads:true,viewport:{width:390,height:844},locale:'zh-CN'});
+  try {
+    execFileSync('python3',[path.join(root,'tools','offline.py'),file],{cwd:root,timeout:30000});
+    const page=await context.newPage();
+    page.setDefaultTimeout(7000);
+    page.on('pageerror',error=>failures.add('offline '+error.message.slice(0,200)));
+    page.on('request',request=>{
+      if(request.url().startsWith('http')) failures.add('offline requested a network asset');
+    });
+    await page.goto(pathToFileURL(file).href,{waitUntil:'load',timeout:25000});
+    assert.equal(await page.locator('#name').innerText(),'李逸枫');
+    await page.locator('#douyin summary').nth(1).click();
+    assert.ok((await page.locator('#douyin details[open]').innerText()).includes('2,649'));
+    await page.locator('#showmore button').click();
+    assert.equal(await page.locator('.project').count(),16);
+    await page.evaluate(async()=>{
+      for(const img of document.querySelectorAll('img')){
+        img.loading='eager';
+        await img.decode();
+        if(!img.src.startsWith('data:image/'))throw Error('Image not packaged');
+      }
+    });
+    await page.locator('#portfolio [data-project="qiaohang"]').click();
+    await page.locator('#detail .media img').evaluate(el=>el.decode());
+    assert.equal(await page.locator('#detail .media img').evaluate(im=>im.naturalWidth),640);
+    await page.locator('#detail [data-proof="route"]').click();
+    await page.locator('#detail .media img').evaluate(el=>el.decode());
+    const [pdf]=await Promise.all([page.waitForEvent('download'),page.locator('#detail [data-public]').click()]);
+    assert.ok((await fs.readFile(await pdf.path())).equals(await fs.readFile(path.join(root,'assets/proof/route.pdf'))));
+    const bundled=await page.evaluate(async()=>{
+      const resp=await fetch(window.portfolioAssets['assets/originals/route.bin']);
+      return (await resp.arrayBuffer()).byteLength;
+    });
+    assert.equal(bundled,(await fs.stat(path.join(root,'assets/originals/route.bin'))).size);
+    await page.keyboard.press('Escape');
+    const [resume]=await Promise.all([page.waitForEvent('download'),page.locator('#home a[download]').click()]);
+    assert.ok((await fs.readFile(await resume.path())).equals(await fs.readFile(path.join(root,'assets/LI-Yifeng.pdf'))));
+    console.log('Offline file passed, including inline photos, interactions, downloads, and no network requests.');
+  }finally{
+    await context.close();
+    await fs.rm(file,{force:true});
+    await fs.rmdir(temporary);
   }
 }
 
@@ -351,6 +424,7 @@ async function main() {
     for (const [name, size] of Object.entries(viewports)) {
       await attempt(name, () => review(browser, origin, name, ...size));
     }
+    await attempt('offline',()=>offlineTest(browser));
     if (failures.size) {
       console.error([...failures].join('\n'));
       process.exitCode = 1;

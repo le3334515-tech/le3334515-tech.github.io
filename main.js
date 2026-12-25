@@ -61,7 +61,7 @@ function notice(text){
 async function copyText(value,message,label){
  try{await navigator.clipboard.writeText(value)}catch{
   const field=document.createElement('textarea');field.value=value;field.style.cssText='position:fixed;top:0;opacity:0';body.append(field);field.select();
-  const ok=document.execCommand('copy');field.remove();if(!ok)return prompt(label,value)
+  let ok=false;try{ok=document.execCommand('copy')}catch{}finally{field.remove()}if(!ok)return prompt(label,value)
  }
  notice(message)
 };

@@ -426,7 +426,7 @@ dialog::backdrop{background:#000615cb;backdrop-filter:blur(8px)}
 .creator-label span{text-align:right}
 .creator-label h3{font-size:21px;font-weight:650}
 .creator-highlights ol{list-style:none;margin:0;padding:0}
-.creator-highlights summary{list-style:none;cursor:pointer;font-size:16px;padding:15px 0 9px;outline-offset:2px}
+.creator-highlights summary{list-style:none;cursor:pointer;touch-action:manipulation;font-size:16px;padding:15px 0 9px;outline-offset:2px}
 .creator-highlights summary::-webkit-details-marker{display:none}
 .creator-highlights summary:hover span,.creator-highlights details[open] summary span{color:var(--accent)}
 .creator-highlights summary strong,.creator-highlights summary b{font-size:18px;line-height:1.25;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -459,6 +459,6 @@ dialog::backdrop{background:#000615cb;backdrop-filter:blur(8px)}
  .creator-detail{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 6px;font-size:12px}
  .creator-detail span:first-child{grid-column:1/-1}
  .creator-highlights .photo-stat{gap:6px;font-size:12px;margin-top:13px}
- .creator-highlights .creator-source{font-size:11px}
+ .creator-highlights .creator-source{font-size:12px}
 }
 @media(max-width:370px){.creator-highlights summary strong,.creator-highlights summary b{font-size:13px}.creator-highlights summary{font-size:13px}}
