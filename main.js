@@ -125,7 +125,7 @@ function openEntry(type,id){
  `<div class="result">${item.award}</div><p>${item.body}</p>${item.ref?'<span class="num">'+item.ref+'</span>':''}
  ${project?'<button class="smalllink" data-project="'+project.id+'">了解项目 · '+project.name+icon('arrow')+'</button>':''}`:
  `<div class="tech">${item.tech.map(t=>'<small>'+t+'</small>').join('')}</div><p>${item.text}</p>
- ${award?'<button class="smalllink" data-proof="'+award.id+'">'+icon('star')+(award.id==='patent'?'SLAM 定位 · 三份专利通知书':award.id==='bayhack'?'查看参赛记录':'查看获奖证书')+icon('arrow')+'</button>':''}
+ ${award?'<button class="smalllink" data-proof="'+award.id+'">'+icon('star')+(award.id==='patent'?'SLAM 定位 · 三份专利通知书':award.id==='bayhack'?'查看成绩截图':'查看获奖证书')+icon('arrow')+'</button>':''}
  ${(item.moreProof||[]).map(id=>'<button class="smalllink" data-proof="'+id+'">'+icon('star')+(id==='route'?'航线智能规划':'点云匹配融合')+' · 技术交底书'+icon('arrow')+'</button>').join('')}
  <div class="cta">${item.demo?external(url,item.type==='游戏'?'开始游戏':'在线体验','play',true):''}
  ${item.repo===false?'':external(github+item.id,'查看源码','github',!item.demo)}</div>`;

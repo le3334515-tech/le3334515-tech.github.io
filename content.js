@@ -3,7 +3,7 @@ const base = 'https://le3334515-tech.github.io/';
 const github = 'https://github.com/le3334515-tech/';
 const portfolio = [
  {id:'starhop-expedition',name:'星跃远征 · 玄阙同征',type:'游戏',tag:'T-Rex 杯 · 三项获奖',img:'starhop-play',alt:'星跃远征多人合作实战',extra:'starhop',tech:['Canvas 2D','TypeScript','多人联机'],desc:'一场可以喊上朋友一起闯的像素远征。',text:'我用 AI 编程工具独立开发了这款 2D 横版动作游戏，把平台跳跃、随机强化和首领战串成一趟冒险。单人可以摸清敌人的攻击节奏，联机时则要和队友一起应对同一张地图里的变化。',demo:true,proof:'trex'},
- {id:'lingyu-bridge-bayhack',name:'灵语桥',type:'AI 应用',tag:'大湾区黑客松 · 软件赛道',img:'lingyu',extra:'lingyu-cards',alt:'灵语桥单人共读与双人共读入口',tech:['TypeScript','语音识别','双人互动'],desc:'从一段语音开始，两个人轮流翻开各自的心事。',text:'我把语音识别、情绪理解和双人翻牌结合在一起。两个人可以各自说出感受，再一起翻开「落子、听潮、寻根、结灯」四张画牌，看看自己听见的和对方想表达的差在哪里。',demo:'lingyu-bridge',proof:'bayhack'},
+ {id:'lingyu-bridge-bayhack',name:'灵语桥',type:'AI 应用',tag:'BayHack · 健康医疗入选',img:'lingyu',extra:'lingyu-cards',alt:'灵语桥单人共读与双人共读入口',tech:['TypeScript','语音识别','双人互动'],desc:'从一段语音开始，两个人轮流翻开各自的心事。',text:'我把语音识别、情绪理解和双人翻牌结合在一起。两个人可以各自说出感受，再一起翻开「落子、听潮、寻根、结灯」四张画牌，看看自己听见的和对方想表达的差在哪里。',demo:'lingyu-bridge',proof:'bayhack'},
  {id:'qiaohang',name:'桥航智检',type:'工程',tag:'发明专利 · 实质审查阶段',img:'drone',extra:'drone-field',alt:'桥航智检桥梁巡检无人机',tech:['RRT*','点云配准','SLAM'],desc:'让巡检无人机能在下一次任务里找到同一处疑点。',text:'我负责无人机决策层，研究桥梁初次巡检的航线规划，以及发现疑点后的定点复拍。工作包括整理点云、用 ICP 对齐数据，在离线环境里用 RRT* 规划避障路径。',proof:'patent',moreProof:['route','cloud'],repo:false},
  {id:'xixing-mizong',name:'西行 · 迷踪',type:'游戏',img:'xixing-mizong',alt:'西行迷踪国风游戏开场',tech:['Three.js','3D 追逃'],desc:'金铃改变攻守关系，一场水墨山林中的非对称追逃。',text:'追逐者要在山路间预判走位，躲避者则可以借助地形拉开距离。拿到金铃后，原本的逃跑路线也可能变成反攻的捷径。',demo:true},
  {id:'xuyu-chuanxin',name:'续语传心',type:'AI 应用',tag:'Qoder 高校创造力大赛 · 参与奖',img:'xuyu',alt:'续语传心双语沟通平台首页',tech:['TypeScript','AI 续写','语音合成'],desc:'为说话不便的人，补全一句话，再把它念出来。',text:'我以开源 SecondVoice 为基础，独立开发中英双语沟通版本。输入关键词后，用户可以从 AI 续写的表达里选择、修改，再交给语音合成朗读，随时打断重说。项目获 Qoder 高校创造力大赛参与奖。',demo:true},
@@ -27,7 +27,7 @@ const honors = [
  {id:'route',type:'专利',year:'',name:'一种基于桥梁三维模型的无人机航线智能规划系统',award:'专利技术交底书',note:'桥航智检 · 交底书发明人署名第二位',body:'航迹经过一座桥，能否看清每一处梁底？这份方案借助三维模型安排无人机的观测位置与拍摄方向，找出被遮挡的区域，为疑似病害安排复拍。',ref:'深圳职业技术大学 · 交底书信息摘录',project:'qiaohang'},
  {id:'cloud',type:'专利',year:'',name:'一种桥梁巡检点云与结构底图自动匹配融合处理系统',award:'专利技术交底书',note:'桥航智检 · 交底书发明人署名第四位',body:'相邻桥跨的外形很相似，扫描到的梁底可能对应图纸上的多个位置。这份方案研究如何核对桥跨与构件编号，让巡检点云能与结构底图上相应的位置关联。',ref:'深圳职业技术大学 · 交底书信息摘录',project:'qiaohang'},
  {id:'challenge',type:'竞赛',year:'2026.08',name:'第十五届「挑战杯」广东大学生创业计划竞赛',award:'省级铜奖',note:'智愈方舟 · 上肢偏瘫康复外骨骼机器人',body:'我参与了「智愈方舟」上肢偏瘫康复外骨骼机器人的机械结构分析与控制系统开发，与团队共同获得广东省铜奖。'},
- {id:'bayhack',type:'竞赛',year:'2026.12',name:'大湾区黑客松 · BayHack',award:'首轮巡展 · 软件赛道',note:'灵语桥 · D6 · 生活方式',body:'我参与开发了面向亲密关系的 AI 沟通工具「灵语桥」。项目在佛山参加大湾区黑客松首轮巡展，获得 65 张观众票。图为 BayHack 2026 评审与观众投票报告第 6 页的项目记录。',project:'lingyu-bridge-bayhack'},
+ {id:'bayhack',type:'竞赛',year:'2026.12',name:'大湾区黑客松 · BayHack',award:'健康医疗第 3 名 · 入选',note:'灵语桥 · C8 · 成绩截图',body:'成绩截图显示，C8「灵语桥」获 116 张观众票，健康医疗类别综合成绩为 69.78 分，排名第 3，入选。',ref:'BayHack 2026 · C8 成绩截图节选',project:'lingyu-bridge-bayhack'},
  {id:'shuwei',type:'竞赛',year:'2026.07',name:'第十一届数维杯大学生数学建模挑战赛',award:'本科生组三等奖',note:'春季赛 · 深圳职业技术大学',body:'我与吴杰涛、陈俊桦组队参加 2026 年春季赛，获本科生组三等奖，指导教师为李博文。',ref:'队伍编号 SHUWEI2600751'},
  {id:'modeling',type:'竞赛',year:'2026.12',name:'全国大学生数学建模竞赛广东赛区',award:'本科组三等奖',note:'广东省大学生数学建模竞赛 · A 题《药材的烘干问题》',body:'我与吴杰涛、陈俊桦共同完成 A 题《药材的烘干问题》，获广东省大学生数学建模竞赛暨全国大学生数学建模竞赛广东赛区本科组三等奖。',ref:'证书编号 2604015416'},
  {id:'scholarship',type:'学业',year:'2026.05',name:'深圳职业技术大学学校奖学金',award:'二等奖学金',note:'2025–2026 学年第一学期',body:'2025–2026 学年第一学期获深圳职业技术大学二等奖学金，证书于 2026 年 5 月颁发。'}
