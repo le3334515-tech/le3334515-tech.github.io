@@ -143,7 +143,7 @@ async function main() {
   let browser;
   try {
     const origin = 'http://127.0.0.1:' + server.address().port;
-    browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({ headless: true, channel: 'chrome' });
     for (const [name, size] of Object.entries(viewports)) {
       await attempt(name, () => review(browser, origin, name, ...size));
     }
@@ -160,3 +160,4 @@ async function main() {
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
+
