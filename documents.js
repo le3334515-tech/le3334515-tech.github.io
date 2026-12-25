@@ -38,6 +38,13 @@ const originalFiles=(()=>{
   if(!valid(id))return;
   const direct=id==='modeling';
   const ready=codes.has(id);
+  if(!word(id)&&!direct){
+   const documentName=document.createElement('span');
+   documentName.className='document-name';
+   documentName.setAttribute('aria-live','polite');
+   documentName.textContent=documents[id][0];
+   host.append(documentName);
+  }
   const row=document.createElement('div');
   row.className='doc-actions';
   const button=document.createElement(direct?'a':'button');
@@ -64,7 +71,7 @@ const originalFiles=(()=>{
   if(!direct){
    const hint=document.createElement('small');
    hint.className='doc-note';
-   hint.textContent=ready?'已收到这份文件的专属链接，可直接下载原件。':(word(id)?'公开预览为交底书首页，完整 Word 原件需提取码。':'公开版已隐藏联系信息，原件需提取码。');
+   hint.textContent=ready?'已获取这份文件的提取码，可直接下载原件。':(word(id)?'公开预览为交底书首页，完整 Word 原件需提取码。':'公开版已隐藏联系信息，原件需提取码。');
    host.append(hint);
   }
  }

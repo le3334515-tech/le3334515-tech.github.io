@@ -123,6 +123,33 @@ async function review(browser, origin, name, width, height) {
         await page.waitForFunction(()=>document.querySelector('.feature-current h2').textContent==='星跃远征');
       });
     }
+    await check('Douyin metrics and text-only presentation',async()=>{
+      const section=page.locator('#douyin');
+      assert.equal(await section.locator('img,video').count(),0);
+      assert.equal(await section.locator('ol li').count(),3);
+      assert.deepEqual(await section.locator('ol strong').allTextContents(),['41.7 万','38.5 万','4.0 万']);
+      assert.deepEqual(await section.locator('summary b').allTextContents(),['1.2 万','1.3 万','982']);
+      assert.ok((await section.locator('.photo-stat').innerText()).includes('1.6 万播放'));
+      const content=await section.innerText();
+      for(const value of ['58527432770','52','2,767','2.8','累计获赞'])assert.ok(content.includes(value));
+      assert.equal(await page.locator('nav a[href="#douyin"]').count(),1);
+      await section.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await page.waitForTimeout(450);
+      await capture('-douyin');
+      for (const [i,items] of [['651','7,158','1,459'],['741','1.1 万','2,649'],['107','599','152']].entries()){
+        const record=section.locator('details').nth(i);
+        await record.locator('summary').click();
+        assert.ok(await record.locator('.creator-detail').isVisible());
+        assert.deepEqual(await record.locator('.creator-detail b').allTextContents(),items);
+      }
+      await section.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await capture('-douyin-details');
+      for(const row of await section.locator('details summary').all())await row.click();
+      await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text},configurable:true})});
+      await page.locator('#copy-douyin').click();
+      assert.equal(await page.evaluate(()=>window.copied),'58527432770');
+      await page.evaluate(()=>{delete navigator.clipboard});
+    });
     async function inspectDialog(selector, suffix, save) {
       await check('open ' + suffix, () => click(selector));
       await page.waitForTimeout(800);
@@ -136,6 +163,45 @@ async function review(browser, origin, name, width, height) {
     if (name === 'desktop' || name === 'mobile') {
       await inspectDialog('#projects [data-project="starhop-expedition"]', 'project', name === 'mobile');
       await inspectDialog('#honors [data-proof="craic"]', 'award', name === 'desktop');
+    }
+    if(name==='desktop'||name==='mobile'){
+      await check('original equipment photos',async()=>{
+        for(const [id,pic,w,h] of [
+          ['qiaohang','drone-outdoor.jpg',640,479],
+          ['open-elbow-exoskeleton','exoskeleton-lab.jpg',1080,1919]
+        ]) {
+          const selector='#portfolio [data-project="'+id+'"]';
+          const path='assets/projects/'+pic;
+          const photo=page.locator(selector+' img');
+          await photo.evaluate(async im=>{im.loading='eager';await im.decode()});
+          assert.equal(await photo.getAttribute('src'),path);
+          assert.deepEqual(await photo.evaluate(el=>[el.naturalWidth,el.naturalHeight,getComputedStyle(el).objectFit]),[w,h,'contain']);
+          if(id==='qiaohang'){
+            const slide=page.locator('.feature-img[data-project="qiaohang"] img');
+            assert.equal(await slide.getAttribute('src'),path);
+            assert.equal(await slide.evaluate(el=>getComputedStyle(el).objectFit),'contain');
+          }
+          await page.locator(selector).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+          await page.waitForTimeout(500);
+          await capture('-'+id+'-card');
+          await page.locator(selector).click();
+          await page.locator('#detail .media img').evaluate(el=>el.decode());
+          assert.equal(await page.locator('#detail .media img').getAttribute('src'),path);
+          await page.waitForTimeout(300);
+          await capture('-'+id);
+          await page.locator('#detail .media').click();
+          await page.waitForFunction(()=>document.querySelector('#zoomimg img')?.style.width);
+          assert.ok(await page.locator('#zoomimg').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1));
+          assert.equal(await page.locator('#zoomimg img').getAttribute('src'),id==='qiaohang'?'assets/projects/drone-field.webp':path);
+          await page.locator('#exitzoom').click();
+          if(id!=='qiaohang'){
+            await page.locator('#detail [data-proof="challenge"]').click();
+            assert.equal(await page.locator('#detail .media img').getAttribute('src'),'assets/proof/challenge.webp');
+          }
+          await page.keyboard.press('Escape');
+        }
+      });
+      await page.evaluate(()=>document.querySelectorAll('dialog').forEach(d=>d.close()));
     }
     if(name==='desktop'||name==='mobile'){
       // No real sharing codes are ever used by the cloud runner.

@@ -3,7 +3,7 @@ const $ = (sel, el=document) => el.querySelector(sel);
 const $$ = (sel, el=document) => [...el.querySelectorAll(sel)];
 const icon = key => '<svg aria-hidden="true"><use href="#i-'+key+'"/></svg>';
 const file = path => window.portfolioAssets?.[path] || path;
-const imageSrc = (name,proof=false) => file('assets/'+(name.startsWith('@')?name.slice(1):(proof?'proof/':'projects/')+name)+'.webp');
+const imageSrc = (name,proof=false) => file('assets/'+(name.startsWith('@')?name.slice(1):(proof?'proof/':'projects/')+name)+(name.endsWith('.jpg')?'':'.webp'));
 const two = i => String(i).padStart(2,'0');
 const body = document.body, hero=$('#home'), nav=$('#nav'), menu=$('#menu'), detail=$('#detail'), zoom=$('#zoom');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -58,13 +58,16 @@ function notice(text){
  $('#notice').textContent=text;$('#notice').classList.add('on');
  clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').classList.remove('on'),2400)
 }
-$('#copy').onclick=async()=>{
- try{await navigator.clipboard.writeText(base)}catch{
-  const field=document.createElement('textarea');field.value=base;field.style.cssText='position:fixed;top:0;opacity:0';body.append(field);field.select();
-  const ok=document.execCommand('copy');field.remove();if(!ok)return prompt('复制个人主页链接',base)
+async function copyText(value,message,label){
+ try{await navigator.clipboard.writeText(value)}catch{
+  const field=document.createElement('textarea');field.value=value;field.style.cssText='position:fixed;top:0;opacity:0';body.append(field);field.select();
+  const ok=document.execCommand('copy');field.remove();if(!ok)return prompt(label,value)
  }
- notice('已复制个人主页链接')
+ notice(message)
 };
+
+$('#copy').onclick=()=>copyText(base,'已复制个人主页链接','复制个人主页链接');
+$('#copy-douyin').onclick=()=>copyText($('#copy-douyin b').textContent,'已复制抖音号','复制抖音号');
 
 let category='全部',filter='全部',expanded=false,filtered=[],awards=[],mode,current,mediaIndex=0;
 const matchProject=(p,key)=>key==='全部'||p.type===key||(key==='应用'&&p.type==='AI 应用');
@@ -128,7 +131,7 @@ function openEntry(type,id,initial){
  ${award?'<button class="smalllink" data-proof="'+award.id+'">'+icon('star')+(award.id==='patent'?'SLAM 定位 · 三份专利通知书':award.id==='bayhack'?'查看成绩截图':'查看获奖证书')+icon('arrow')+'</button>':''}
  ${(item.moreProof||[]).map(id=>'<button class="smalllink" data-proof="'+id+'">'+icon('star')+(id==='route'?'航线智能规划':'点云匹配融合')+' · 技术交底书'+icon('arrow')+'</button>').join('')}
  <div class="cta">${item.demo?external(url,item.type==='游戏'?'开始游戏':'在线体验','play',true):''}
- ${item.repo===false?'':external(github+item.id,'查看源码','github',!item.demo)}</div>`;
+ ${item.repo===false?'':external(github+item.id,item.repoLabel||'查看源码','github',!item.demo)}</div>`;
  detail.innerHTML=`<div class="modalnav">
  <span class="eyebrow">${proof?(item.year||'技术交底'):item.type}</span>
  ${items.length>1?`<button class="circle prev" data-turn="-1" aria-label="上一项">${icon('arrow')}</button><small>${two(position)} / ${two(items.length)}</small><button class="circle" data-turn="1" aria-label="下一项">${icon('arrow')}</button>`:''}
@@ -182,7 +185,7 @@ function scaleImage(factor,reset=false){
 }
 function showZoom(){
  const original=$('.media img'),im=new Image();im.alt=original.alt;
- box.replaceChildren(im);zoom.showModal();im.onload=()=>scaleImage(1,true);im.src=original.src;
+ box.replaceChildren(im);zoom.showModal();im.onload=()=>scaleImage(1,true);im.src=mode==='project'&&current.zoom&&!mediaIndex?imageSrc(current.zoom):original.src;
 }
 zoom.onclose=()=>box.replaceChildren();
 $('#exitzoom').onclick=()=>zoom.close();
@@ -264,7 +267,7 @@ addEventListener('hashchange',openDocumentLink);
  const picks=[
   ['starhop-expedition','星跃远征','独立开发  /  2D 横版动作游戏','我想让同一关有不同的过法。玩家每次闯关都可以选择随机强化，也可以和朋友联机挑战首领。作品获首届 T-Rex 杯两项一等奖、一项二等奖。','starhop','星跃远征 · 玄阙同征游戏海报'],
   ['lingyu-bridge-bayhack','灵语桥','AI 应用  /  双人沟通','同一句话，两个人听到的意思可能很不同。我把语音识别和情绪理解放进四张画牌，让伴侣先各自表达，再一起翻牌，读懂对方。','lingyu-cards','灵语桥的四张互动牌'],
-  ['qiaohang','桥航智检','决策层负责人  /  无人机巡检','一处裂缝，下一次巡检还能找到吗？我负责航线规划与点云配准，研究如何让无人机回到同一处疑点复拍。相关发明专利申请已进入实质审查。','drone-field','桥航智检无人机实拍'],
+  ['qiaohang','桥航智检','决策层负责人  /  无人机巡检','一处裂缝，下一次巡检还能找到吗？我负责航线规划与点云配准，研究如何让无人机回到同一处疑点复拍。相关发明专利申请已进入实质审查。','drone-outdoor.jpg','桥航智检无人机在灰色地砖上的整机实拍'],
   ['xuyu-chuanxin','续语传心','独立开发  /  无障碍沟通','当对话还在继续，打完一整句话可能太慢。我让用户只输入几个关键词，就能选择、修改 AI 补全的句子，再用中文或英文朗读，随时可以打断。','xuyu-demo','续语传心的输入与朗读界面']
  ];
  const stage=$('.stage'),tabs=$('.slide-tabs'),toggle=$('#play-pause');
