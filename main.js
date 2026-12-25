@@ -97,7 +97,7 @@ function listAwards(){
  awards=honors.filter(h=>filter==='全部'||h.type===filter);
  $('#honorfilter').innerHTML=['全部','竞赛','专利','学业'].map(c=>'<button aria-pressed="'+(filter===c)+'">'+c+'</button>').join('');
  $('#awards').innerHTML=awards.map(h=>`<button class="honor" data-proof="${h.id}">
- <img loading="lazy" class="${h.id==='bayhack'?'wide':''}" src="${imageSrc(h.id,true)}" alt="">
+ <img loading="lazy" class="${h.id==='bayhack'?'wide':''}" src="${imageSrc(h.docs?.at(-1)||h.id,true)}" alt="">
  <span><strong>${h.name}</strong><small>${h.note}</small></span>
  <em>${h.award}</em><time>${h.year}</time>${icon('link')}</button>`).join('');
 }
@@ -118,18 +118,19 @@ function openEntry(type,id){
  const item=current=(proof?honors:portfolio).find(i=>i.id===id);
  if(!item)return;
  const items=collection(),position=items.indexOf(item)+1;
- mediaIndex=0;
+ mediaIndex=item.docs?item.docs.length-1:0;
  const project=portfolio.find(p=>p.id===item.project),award=honors.find(h=>h.id===item.proof);
  const url=item.demo===true?base+item.id+'/':item.demo?.startsWith('https')?item.demo:base+item.demo+'/';
  let info=proof?
  `<div class="result">${item.award}</div><p>${item.body}</p>${item.ref?'<span class="num">'+item.ref+'</span>':''}
  ${project?'<button class="smalllink" data-project="'+project.id+'">了解项目 · '+project.name+icon('arrow')+'</button>':''}`:
  `<div class="tech">${item.tech.map(t=>'<small>'+t+'</small>').join('')}</div><p>${item.text}</p>
- ${award?'<button class="smalllink" data-proof="'+award.id+'">'+icon('star')+(award.id==='patent'?'查看受理通知书':award.id==='bayhack'?'查看入选成绩':'查看获奖证书')+icon('arrow')+'</button>':''}
+ ${award?'<button class="smalllink" data-proof="'+award.id+'">'+icon('star')+(award.id==='patent'?'SLAM 定位 · 三份专利通知书':award.id==='bayhack'?'查看入选成绩':'查看获奖证书')+icon('arrow')+'</button>':''}
+ ${(item.moreProof||[]).map(id=>'<button class="smalllink" data-proof="'+id+'">'+icon('star')+(id==='route'?'航线智能规划':'点云匹配融合')+' · 技术交底书'+icon('arrow')+'</button>').join('')}
  <div class="cta">${item.demo?external(url,item.type==='游戏'?'开始游戏':'在线体验','play',true):''}
  ${item.repo===false?'':external(github+item.id,'查看源码','github',!item.demo)}</div>`;
  detail.innerHTML=`<div class="modalnav">
- <span class="eyebrow">${proof?item.year:item.type}</span>
+ <span class="eyebrow">${proof?(item.year||'技术交底'):item.type}</span>
  ${items.length>1?`<button class="circle prev" data-turn="-1" aria-label="上一项">${icon('arrow')}</button><small>${two(position)} / ${two(items.length)}</small><button class="circle" data-turn="1" aria-label="下一项">${icon('arrow')}</button>`:''}
  <button autofocus id="close" class="circle" aria-label="关闭">${icon('x')}</button></div>
  <div class="modalbody"><div class="mediabox"></div><div class="info"><h3 id="detailtitle">${item.name}</h3>${info}</div></div>`;
@@ -139,9 +140,9 @@ function openEntry(type,id){
 }
 function drawMedia(){
  const proof=mode==='proof';
- const media=proof?[current.id,current.second]:[current.img,current.extra];
- const captions=proof?['证书合影','奖杯实拍']:['主图','更多画面'];
- const alt=proof?(mediaIndex?'T-Rex 杯奖杯与奖牌':current.name+' · '+current.award):(mediaIndex?current.name+'项目图':current.alt);
+ const media=proof?(current.docs||[current.id,current.second]):[current.img,current.extra];
+ const captions=proof?(current.captions||['证书合影','奖杯实拍']):['主图','更多画面'];
+ const alt=current.alts?.[mediaIndex]|| (proof?(mediaIndex?'T-Rex 杯奖杯与奖牌':current.name+' · '+current.award):(mediaIndex?current.name+'项目图':current.alt));
  $('.mediabox').innerHTML=`<button class="media" title="放大查看" aria-label="放大查看 · ${alt}"><img class="${media[mediaIndex]}" src="${imageSrc(media[mediaIndex],proof)}" alt="${alt}">${icon('zoom')}</button>
  ${media[1]?'<div class="mediaswitch">'+captions.map((c,i)=>'<button data-media="'+i+'" aria-pressed="'+(i===mediaIndex)+'">'+c+'</button>').join('')+'</div>':''}`;
 }
@@ -171,11 +172,11 @@ const box=$('#zoomimg');
 let scale=1;
 function scaleImage(factor,reset=false){
  const im=$('img',box);if(!im||!im.naturalWidth)return;
- const old=scale;scale=reset?1:Math.min(7,Math.max(1,scale*factor));
+ scale=reset?1:Math.min(7,Math.max(1,scale*factor));
  const x=(box.scrollLeft+box.clientWidth/2)/Math.max(1,box.scrollWidth),y=(box.scrollTop+box.clientHeight/2)/Math.max(1,box.scrollHeight);
  const fit=Math.min((box.clientWidth-16)/im.naturalWidth,(box.clientHeight-16)/im.naturalHeight);
  im.style.width=im.naturalWidth*scale*fit+'px';im.style.height='auto';
- box.scrollLeft=box.scrollWidth*(reset?.5:x)-box.clientWidth/2;box.scrollTop=box.scrollHeight*(reset?.5:y)-box.clientHeight/2;
+ box.scrollLeft=box.scrollWidth*(reset ? .5 : x)-box.clientWidth/2;box.scrollTop=box.scrollHeight*(reset ? .5 : y)-box.clientHeight/2;
  $('#fit').textContent=scale===1?'适应屏幕':Math.round(scale*100)+'% · 重置'
 }
 function showZoom(){

@@ -159,7 +159,7 @@ dialog::backdrop{background:#000615cb;backdrop-filter:blur(8px)}
 .media{display:flex;align-items:center;justify-content:center;cursor:zoom-in;position:relative;width:100%;min-height:180px}
 .media img{max-height:58vh;object-fit:contain;border-radius:6px}
 .media svg{position:absolute;bottom:8px;right:8px;background:#051325c9;color:#fff;padding:10px;border-radius:50%;width:38px;height:38px}
-.mediaswitch{justify-content:center;gap:10px}
+.mediaswitch{justify-content:center;gap:8px;flex-wrap:wrap}
 .mediaswitch button{border-radius:22px;color:#bfddff;padding:5px 15px;font-size:13px}
 .mediaswitch button[aria-pressed=true]{background:#d9efff;color:#071f38}
 .info{padding:clamp(24px,3.1vw,48px) clamp(22px,2.6vw,42px)}
@@ -279,3 +279,7 @@ dialog::backdrop{background:#000615cb;backdrop-filter:blur(8px)}
  #home .btn{min-height:43px;font-size:14px;min-width:132px}.picker button{height:34px;width:54px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.media img.exam,.media img.published,.media img.patent{margin-bottom:40px}
+@media(max-width:620px){.mediaswitch button{padding:7px 9px;font-size:12px}.mediaswitch{gap:5px}.media img.exam,.media img.published,.media img.patent{margin-bottom:33px}.media:has(img.exam) svg,.media:has(img.published) svg,.media:has(img.patent) svg{bottom:0;width:32px;height:32px;padding:6px}}
+@media(max-width:365px){.mediaswitch button{padding:6px;font-size:11px}}

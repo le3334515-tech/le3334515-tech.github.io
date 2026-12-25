@@ -126,10 +126,60 @@ async function review(browser, origin, name, width, height) {
       await inspectDialog('#projects [data-project="starhop-expedition"]', 'project', name === 'mobile');
       await inspectDialog('#honors [data-proof="craic"]', 'award', name === 'desktop');
     }
+    if (name==='desktop'||name==='mobile') {
+      await check('patent records and related project',async()=>{
+        await click('#honors [data-proof="patent"]');
+        await page.waitForTimeout(350);
+        await capture('-patent');
+        const media=page.locator('dialog .media img');
+        for(const [i,doc] of ['patent','published','exam'].entries()){
+          await page.locator('#detail [data-media="'+i+'"]').click();
+          assert.equal(await media.getAttribute('src'),'assets/proof/'+doc+'.webp');
+          await media.evaluate(x=>x.decode());
+        }
+        await page.locator('#detail [data-project="qiaohang"]').click();
+        for(const doc of ['route','cloud']){
+          await page.locator('#detail [data-proof="'+doc+'"]').click();
+          assert.equal(await media.getAttribute('src'),'assets/proof/'+doc+'.webp');
+          await media.evaluate(x=>x.decode());
+          await page.locator('#detail .media').click();
+          await page.locator('#zoom [data-scale="1"]').click();
+          await page.waitForFunction(()=>document.querySelector('#fit').textContent.includes('%'));
+          await page.locator('#exitzoom').click();
+          await page.locator('#detail [data-project="qiaohang"]').click();
+        }
+        await page.keyboard.press('Escape');
+      });
+      await page.evaluate(()=>document.querySelectorAll('dialog').forEach(d=>d.close()));
+      await check('portfolio and filtering',async()=>{
+        await click('#showmore button');
+        assert.equal(await page.locator('#portfolio .project').count(),16);
+        await page.evaluate(async()=>{
+          for(const im of document.querySelectorAll('#portfolio img,#honors img')){im.loading='eager';await im.decode()}
+        });
+        await page.fill('#search','STM32');
+        assert.equal(await page.locator('#portfolio .project').count(),2);
+        await page.fill('#search','');
+        await click('#categories [data-type="游戏"]');
+        assert.equal(await page.locator('#portfolio .project').count(),6);
+        await click('#honorfilter button:nth-child(3)');
+        assert.equal(await page.locator('.honor').count(),3);
+        await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+        await page.locator('#theme').click();
+        assert.ok(await page.locator('body.light').count());
+        await page.waitForTimeout(1250);
+        await capture('-day');
+      });
+    }
     await check('switch scene', async () => {
       await click('button[data-scene="1"]');
       await page.waitForFunction(() => document.body.dataset.scene === '1');
     });
+    if (name==='desktop'||name==='mobile'){
+      await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+      await page.waitForTimeout(1250);
+      await capture('-sunset');
+    }
   } finally {
     await context.close();
   }
