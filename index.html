@@ -43,7 +43,7 @@
  <div class="navwrap">
   <a class="brand" href="#home" aria-label="李逸枫 首页"><img width="40" height="40" src="mark.svg" alt="">Yifeng<span>.</span></a>
   <nav aria-label="主导航" id="nav">
-   <a href="#home" class="active">首页</a><a href="#projects">项目作品</a><a href="#honors">荣誉与专利</a><a href="#about">关于我</a>
+   <a href="#home" class="active">首页</a><a href="#featured">代表作</a><a href="#projects">作品库</a><a href="#honors">荣誉与专利</a><a href="#about">关于我</a>
   </nav>
   <div class="tools">
    <button id="theme" class="circle" aria-label="切换浅色主题" title="切换浅色主题"><svg><use href="#i-sun"/></svg></button>
@@ -66,12 +66,12 @@
   <p class="role">AI 应用开发<b></b>嵌入式系统<b></b>独立游戏</p>
   <p class="school"><svg><use href="#i-education"/></svg>深圳职业技术大学 <span>·</span> 新能源汽车工程技术</p>
   <div class="cta">
-   <a href="#projects" class="btn primary">探索作品<svg><use href="#i-arrow"/></svg></a>
+   <a href="#featured" class="btn primary">探索作品<svg><use href="#i-arrow"/></svg></a>
    <a href="assets/LI-Yifeng.pdf" download="李逸枫-个人简历.pdf" class="btn glass"><svg><use href="#i-dl"/></svg>下载简历</a>
   </div>
  </div>
  <div class="herofoot">
-  <a href="#projects" class="scroll"><i></i>SCROLL TO EXPLORE</a>
+  <a href="#featured" class="scroll"><i></i>SCROLL TO EXPLORE</a>
   <div class="picker" role="group" aria-label="切换风景">
    <span class="scenename" aria-live="polite"><small>01</small> 月下远征</span>
    <button data-scene="0" aria-pressed="true" title="月下远征" aria-label="月下远征"><img src="assets/scene-1.webp" alt=""></button>
@@ -80,10 +80,32 @@
   </div>
  </div>
 </section>
+<section id="featured" aria-label="经历与代表作">
+ <div class="wrap">
+  <div class="ribbon">
+   <button data-proof="craic"><strong>全国一等奖</strong><span>智能驾驶 · 机器人及人工智能大赛</span></button>
+   <button data-proof="trex"><strong>3 <em>项获奖</em></strong><span>T-Rex 杯 · 游戏设计、休闲与技术</span></button>
+   <button data-proof="patent"><strong>1 <em>项进入实审</em></strong><span>发明专利申请 · 无人机定位</span></button>
+   <a target="_blank" rel="noopener" href="https://github.com/le3334515-tech?tab=repositories"><strong>14 <em>个公开仓库</em></strong><span>GitHub · 浏览全部源码 <svg><use href="#i-link"/></svg></span></a>
+  </div>
+  <div class="stage" aria-label="代表作轮播" aria-roledescription="轮播图" role="region">
+   <div class="stagehead">
+    <span class="eyebrow">01 &nbsp; / &nbsp; SELECTED WORKS</span>
+    <div class="slide-controls">
+     <button id="play-pause" class="circle" aria-label="暂停轮播"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg></button>
+     <button class="circle prev" id="back" aria-label="上一部作品"><svg><use href="#i-arrow"/></svg></button>
+     <button class="circle" id="forward" aria-label="下一部作品"><svg><use href="#i-arrow"/></svg></button>
+    </div>
+   </div>
+   <div class="slider" id="slides"></div>
+   <div class="slide-tabs" role="group" aria-label="选择代表作"></div>
+  </div>
+ </div>
+</section>
 <section id="projects" class="page">
  <div class="wrap">
-  <span class="eyebrow">01 &nbsp; / &nbsp; PROJECTS</span>
-  <div class="heading"><h2>项目作品</h2><label class="search"><svg><use href="#i-find"/></svg><input type="search" id="search" placeholder="搜索作品或技术" aria-label="搜索作品、技术或仓库"></label></div>
+  <span class="eyebrow">02 &nbsp; / &nbsp; PROJECTS</span>
+  <div class="heading"><h2>作品库</h2><label class="search"><svg><use href="#i-find"/></svg><input type="search" id="search" placeholder="搜索作品或技术" aria-label="搜索作品、技术或仓库"></label></div>
   <div class="segments" id="categories" role="group" aria-label="作品分类"></div>
   <div id="portfolio"></div>
   <div id="showmore"></div>
@@ -92,7 +114,7 @@
 </section>
 <section id="honors" class="page">
  <div class="wrap">
-  <span class="eyebrow">02 &nbsp; / &nbsp; RECOGNITION</span>
+  <span class="eyebrow">03 &nbsp; / &nbsp; RECOGNITION</span>
   <div class="heading"><h2>荣誉与专利</h2><div id="honorfilter" class="segments" role="group" aria-label="荣誉分类"></div></div>
   <div id="awards"></div>
  </div>
@@ -100,7 +122,7 @@
 <section id="about" class="page">
  <div class="wrap aboutbody">
   <div>
-   <span class="eyebrow">03 &nbsp; / &nbsp; ABOUT ME</span>
+   <span class="eyebrow">04 &nbsp; / &nbsp; ABOUT ME</span>
    <h2>关于我</h2>
    <p class="lead">我是李逸枫，深圳职业技术大学新能源汽车工程技术专业 2025 级本科生。</p>
    <p>我在逸行车队调试过赛车控制板，也独立开发过像素游戏《星跃远征》。我喜欢琢磨按下一个键之后的事。角色能不能在落地的瞬间再跳起来？在「续语传心」里，说话不便的人能不能及时把想说的话念出来？</p>
@@ -108,6 +130,13 @@
    <div class="cta"><a class="btn primary" href="https://github.com/le3334515-tech" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg>GitHub 主页</a><button id="copy" class="btn glass"><svg><use href="#i-copy"/></svg>复制主页链接</button></div>
   </div>
   <div class="afterpic" aria-hidden="true"><img loading="lazy" src="assets/scene-2.webp" alt=""></div>
+ </div>
+ <div class="wrap skills">
+  <h3>技术与实践</h3>
+  <button data-project="baja-car"><span>嵌入式与车控</span><small>STM32 · CAN 总线 · 控制器联调</small><svg><use href="#i-link"/></svg></button>
+  <button data-project="qiaohang"><span>无人机与机器人</span><small>RRT* 路径规划 · ICP 点云配准</small><svg><use href="#i-link"/></svg></button>
+  <button data-project="xuyu-chuanxin"><span>AI 与产品开发</span><small>意图续写 · 语音合成 · 中英双语</small><svg><use href="#i-link"/></svg></button>
+  <button data-project="starhop-expedition"><span>游戏与交互</span><small>TypeScript · Canvas 2D · 多人联机</small><svg><use href="#i-link"/></svg></button>
  </div>
 </section>
 </main>

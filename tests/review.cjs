@@ -112,6 +112,17 @@ async function review(browser, origin, name, width, height) {
       await page.waitForTimeout(400);
       await control.click();
     }
+    if (name==='desktop'||name==='mobile'){
+      await check('featured slider',async()=>{
+        await page.locator('.stage').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await page.waitForTimeout(580);
+        await capture('-featured');
+        await page.locator('#forward').click();
+        await page.waitForFunction(()=>document.querySelector('.feature-current h2').textContent==='灵语桥');
+        await page.locator('#back').click();
+        await page.waitForFunction(()=>document.querySelector('.feature-current h2').textContent==='星跃远征');
+      });
+    }
     async function inspectDialog(selector, suffix, save) {
       await check('open ' + suffix, () => click(selector));
       await page.waitForTimeout(800);

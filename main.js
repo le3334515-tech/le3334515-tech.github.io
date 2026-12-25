@@ -253,3 +253,60 @@ document.addEventListener('keydown',e=>{
  new IntersectionObserver(([e])=>{inView=e.isIntersecting;sync()}).observe(c);
  document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync)
 })();
+
+// 代表作舞台。键盘、触摸或手动选择后停止自动播放，避免打断阅读。
+(()=>{
+ const picks=[
+  ['starhop-expedition','星跃远征','独立开发  /  2D 横版动作游戏','我想让同一关有不同的过法。玩家每次闯关都可以选择随机强化，也可以和朋友联机挑战首领。作品获首届 T-Rex 杯两项一等奖、一项二等奖。','starhop','星跃远征 · 玄阙同征游戏海报'],
+  ['lingyu-bridge-bayhack','灵语桥','AI 应用  /  双人沟通','同一句话，两个人听到的意思可能很不同。我把语音识别和情绪理解放进四张画牌，让伴侣先各自表达，再一起翻牌，读懂对方。','lingyu-cards','灵语桥的四张互动牌'],
+  ['qiaohang','桥航智检','决策层负责人  /  无人机巡检','一处裂缝，下一次巡检还能找到吗？我负责航线规划与点云配准，研究如何让无人机回到同一处疑点复拍。相关发明专利申请已进入实质审查。','drone-field','桥航智检无人机实拍'],
+  ['xuyu-chuanxin','续语传心','独立开发  /  无障碍沟通','当对话还在继续，打完一整句话可能太慢。我让用户只输入几个关键词，就能选择、修改 AI 补全的句子，再用中文或英文朗读，随时可以打断。','xuyu-demo','续语传心的输入与朗读界面']
+ ];
+ const stage=$('.stage'),tabs=$('.slide-tabs'),toggle=$('#play-pause');
+ let paused=reduced.matches,inView=false,shown=0,timer,hover=false;
+ $('#slides').innerHTML=picks.map(([id,title,role,desc,img,alt],index)=>{
+  const item=portfolio.find(p=>p.id===id);
+  const button=item.demo?external(base+(item.demo===true?id:item.demo)+'/',item.type==='游戏'?'开始游戏':'在线体验','play',true):
+     '<button class="btn primary" data-proof="patent">'+icon('star')+'查看专利</button>';
+  return `<article class="feature" aria-label="${index+1} / ${picks.length}">
+   <div class="feature-info"><h2>${title}</h2><span>${role}</span><p>${desc}</p><div class="cta">${button}<button class="btn glass" data-project="${id}">项目详情${icon('arrow')}</button></div></div>
+   <button class="feature-img" data-project="${id}" aria-label="查看${title}详情"><img loading="lazy" src="${imageSrc(img)}" alt="${alt}"></button>
+   </article>`
+ }).join('');
+ tabs.innerHTML=picks.map((p,i)=>'<button data-slide="'+i+'"><span>'+two(i+1)+'</span>'+p[1]+'</button>').join('');
+ const slides=$$('.feature'),choices=$$('button',tabs),pauseIcon=toggle.innerHTML;
+ function schedule(){
+  clearTimeout(timer);
+  if(!paused&&inView&&!document.hidden&&!hover&&!detail.open)
+   timer=setTimeout(()=>display(shown+1),9000)
+ }
+ function setPaused(value){
+  paused=value;toggle.innerHTML=paused?icon('play'):pauseIcon;
+  toggle.setAttribute('aria-label',paused?'播放轮播':'暂停轮播');toggle.title=toggle.getAttribute('aria-label');schedule()
+ }
+ function display(index,manual=false){
+  shown=(index+picks.length)%picks.length;
+  slides.forEach((s,i)=>{
+   s.classList.toggle('feature-current',i===shown);
+   s.inert=i!==shown;
+   s.setAttribute('aria-hidden',i!==shown);
+   choices[i].setAttribute('aria-pressed',i===shown)
+  });
+  if(manual)setPaused(true);else schedule()
+ }
+ choices.forEach((b,i)=>b.onclick=()=>display(i,true));
+ $('#forward').onclick=()=>display(shown+1,true);$('#back').onclick=()=>display(shown-1,true);
+ toggle.onclick=()=>{hover=false;setPaused(!paused)};
+ swipe($('#slides'),d=>display(shown+d,true));
+ stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule()}});
+ stage.addEventListener('pointerleave',()=>{hover=false;schedule()});
+ stage.addEventListener('focusin',e=>{if(e.target!==toggle)setPaused(true)});
+ stage.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.stopPropagation();display(shown+(e.key==='ArrowLeft'?-1:1),true);choices[shown].focus({preventScroll:true})}
+ });
+ new IntersectionObserver(([e])=>{inView=e.isIntersecting;schedule()},{threshold:.25}).observe(stage);
+ document.addEventListener('visibilitychange',schedule);
+ detail.addEventListener('close',schedule);
+ reduced.addEventListener('change',()=>setPaused(reduced.matches));
+ display(0);setPaused(paused)
+})();
