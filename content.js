@@ -1,0 +1,33 @@
+// 网站内容。id 与 GitHub 仓库名一致，repo 为 false 的项目只使用本地展示资料。
+const base = 'https://le3334515-tech.github.io/';
+const github = 'https://github.com/le3334515-tech/';
+const portfolio = [
+ {id:'starhop-expedition',name:'星跃远征 · 玄阙同征',type:'游戏',tag:'T-Rex 杯 · 三项获奖',img:'starhop-play',alt:'星跃远征多人合作实战',extra:'starhop',tech:['Canvas 2D','TypeScript','多人联机'],desc:'一场可以喊上朋友一起闯的像素远征。',text:'我负责游戏程序开发，把平台跳跃、随机强化和首领战串成一趟冒险。单人可以摸清敌人的攻击节奏，联机时则要和队友一起应对同一张地图里的变化。',demo:true,proof:'trex'},
+ {id:'lingyu-bridge-bayhack',name:'灵语桥',type:'AI 应用',tag:'BayHack · 健康医疗入选',img:'lingyu',extra:'lingyu-cards',alt:'灵语桥单人共读与双人共读入口',tech:['TypeScript','语音识别','双人互动'],desc:'从一段语音开始，两个人轮流翻开各自的心事。',text:'我把语音识别、情绪理解和双人翻牌结合在一起。两个人可以各自说出感受，再一起翻开「落子、听潮、寻根、结灯」四张画牌，看看自己听见的和对方想表达的差在哪里。',demo:'lingyu-bridge',proof:'bayhack'},
+ {id:'qiaohang',name:'桥航智检',type:'工程',tag:'发明专利申请已受理',img:'drone',extra:'drone-field',alt:'桥航智检桥梁巡检无人机',tech:['RRT*','点云配准','SLAM'],desc:'让巡检无人机能在下一次任务里找到同一处疑点。',text:'我负责无人机决策层，研究桥梁初次巡检的航线规划，以及发现疑点后的定点复拍。工作包括整理点云、用 ICP 对齐数据，在离线环境里用 RRT* 规划避障路径。',proof:'patent',repo:false},
+ {id:'xixing-mizong',name:'西行 · 迷踪',type:'游戏',img:'xixing-mizong',alt:'西行迷踪国风游戏开场',tech:['Three.js','3D 追逃'],desc:'金铃改变攻守关系，一场水墨山林中的非对称追逃。',text:'追逐者要在山路间预判走位，躲避者则可以借助地形拉开距离。拿到金铃后，原本的逃跑路线也可能变成反攻的捷径。',demo:true},
+ {id:'xuyu-chuanxin',name:'续语传心',type:'AI 应用',img:'xuyu',alt:'续语传心双语沟通平台首页',tech:['TypeScript','AI 续写','语音合成'],desc:'为说话不便的人，补全一句话，再把它念出来。',text:'我以开源 SecondVoice 为基础，独立开发中英双语沟通版本。输入关键词后，用户可以从 AI 续写的表达里选择、修改，再交给语音合成朗读，随时打断重说。',demo:true},
+ {id:'baja-car',name:'逸行车队 · 无人巴哈赛车',type:'工程',img:'baja',extra:'baja-plan',tag:'巴哈大赛 · 工程创新奖',alt:'巴哈赛车的机械结构与电机位置',tech:['STM32','CAN','车辆控制'],desc:'从控制板到整车，跟着一条信号检查每个环节。',text:'我参与 STM32 嵌入式开发、车辆控制与通信系统调试。通过板端记录和 CAN 报文核对指令与反馈，也检查通信中断时控制器的响应。随深圳职业技术大学逸行车队获巴哈大赛桐乡站工程创新奖。',repo:false,proof:'baja'},
+ {id:'vangogh-solo',name:'拯救梵高 · 单人版',type:'游戏',img:'vangogh-solo',alt:'游戏中的画廊和四幅作品',tech:['Three.js','3D 冒险'],desc:'走进画框，在四幕冒险中修复画作。',text:'从画廊出发，走进麦田和星空。通过在三维空间中探索、触碰和修复，逐步完成四幕入画之旅。',demo:true},
+ {id:'vangogh-duo',name:'拯救梵高 · 双人版',type:'游戏',img:'vangogh-duo',alt:'拯救梵高麦田关卡实机画面',tech:['Three.js','同屏双人'],desc:'一个人送风，另一个人借风穿过麦田。',text:'在同一台设备上通过左右分屏看到彼此的处境。两名玩家分别移动和互动，一边观察同伴需要什么，一边为对方创造前进的机会。',demo:true},
+ {id:'-shiyu',name:'食愈',type:'AI 应用',img:'shiyu',alt:'食愈的八款食物主题皮肤',tech:['微信小程序','图像识别'],desc:'给一餐拍张照，记下盘子里有什么。',text:'我独立开发并上线了这款微信小程序。它从照片识别食物，估算热量和营养构成，生成饮食记录及个性化建议。配图是项目里的食物主题皮肤。'},
+ {id:'open-elbow-exoskeleton',name:'模块化单肘外骨骼',type:'工程',img:'open-elbow-exoskeleton',alt:'仓库装配模型的三维渲染',tech:['STM32F407','Python','CAD'],desc:'从参数化装配模型到控制固件与台架工具。',text:'把机械设计、嵌入式固件和 Python 台架工具整理在同一套开源工程中。仓库里可以查看 STEP、STL、仿真和物料清单。图为装配文件渲染。'},
+ {id:'sky-shatter',name:'苍穹碎章 · 藤壳庭园',type:'游戏',img:'sky-shatter',alt:'苍穹碎章像素云海场景素材',tech:['像素平台跳跃','关卡编辑器'],desc:'在云海之上跳跃，也可以亲手编排下一关。',text:'把关卡工坊直接放进像素平台游戏。玩家能在游玩和编辑之间切换，试着改变平台间距，设计自己的跳跃路线。',demo:true},
+ {id:'fujia-dazi',name:'副驾搭子',type:'应用',img:'fujia-dazi',alt:'副驾搭子沿海公路背景',tech:['JavaScript','互动电台'],desc:'为旅程准备的声音盲盒和双结局故事。',text:'以一段公路旅程为线索，把电台、鸣笛后的情绪安抚、可以选择结局的故事和停车补给放到一起。',demo:true},
+ {id:'starhop-interestcard',name:'星跃远征 · 兴趣卡',type:'游戏',img:'starhop-interestcard',alt:'竖屏兴趣卡的像素城堡背景',tech:['HTML','竖屏交互'],desc:'把横版冒险收进一张手机竖屏兴趣卡。',text:'为抖音兴趣卡整理的轻量版本。城堡的纵深、角色的落点和手机竖屏可见空间一起决定了这一版的构图。',demo:true},
+ {id:'lingyu-bridge',name:'灵语桥 · 桃花共读',type:'AI 应用',img:'lingyu-cards',alt:'灵语桥落子、听潮、寻根、结灯四张画牌',tech:['HTML','共读交互'],desc:'灵语桥的网页体验与新手引导。',text:'用一轮翻牌带领新用户熟悉共读流程。网页端以四幅画面引出四个交流步骤，既可以先独自体验，也可以邀请另一半参与。',demo:true,proof:'bayhack'},
+ {id:'le3334515-tech.github.io',name:'我的交互作品集',type:'应用',img:'@scene-1',alt:'月下远征主题场景',tech:['JavaScript','Canvas','响应式设计'],desc:'把项目、实物和每一张证书串在一起。',text:'月下的旅人、深圳湾的夕阳、云海中的群山，代表我喜欢的三种风景。这一页用原生网页技术编写，星光和流星由 Canvas 实时绘制，三幅背景由 AI 辅助创作。'},
+ {id:'xuyu-voice',name:'续语传心 · 语音版',type:'AI 应用',img:'xuyu-demo',alt:'续语传心的语音朗读界面',tech:['Next.js','语音合成'],desc:'让文字跟上交谈节奏，随时停下，改一句再说。',text:'这是续语传心的 Next.js 工程，包含输入、声音选择和朗读控制界面，也整理了线上版本、宣传片工程和验收资料。',demo:'https://xuyu-voice-ss4l4jfsras.qoder.zone/'}
+];
+const honors = [
+ {id:'craic',type:'竞赛',year:'2026.07',name:'中国机器人及人工智能大赛',award:'全国总决赛一等奖',note:'第二十八届 · 机器人应用赛（智能驾驶）',body:'我与陈家辉、吴杰涛组成深圳职业技术大学代表队，参加机器人应用赛智能驾驶项目，获全国总决赛一等奖。',ref:'CRAIC2026-NF-V3REFP'},
+ {id:'trex',type:'竞赛',year:'2026.12',name:'首届 T-Rex 杯校园游戏创新大赛',award:'两项一等奖 · 一项二等奖',note:'星跃远征 · 玄阙同征',body:'《星跃远征·玄阙同征》获休闲之星奖一等奖、游戏设计奖一等奖和游戏技术奖二等奖。照片中左上、右上、下方依次为这三张证书。',second:'trophy',project:'starhop-expedition'},
+ {id:'baja',type:'竞赛',year:'2026',name:'中国汽车工程学会巴哈大赛',award:'工程创新奖',note:'桐乡站 · 深圳职业技术大学逸行车队',body:'我参与无人巴哈赛车的 STM32 嵌入式开发、车辆控制和通信调试，随深圳职业技术大学逸行车队获桐乡站工程创新奖。图为车队获奖证书。',project:'baja-car'},
+ {id:'patent',type:'专利',year:'2026.11.06',name:'桥梁巡检无人机高精度定位',award:'发明专利申请已受理',note:'桥航智检 · 申请号 202611749422.8',body:'一种基于桥梁结构语义约束的无人机多源融合 SLAM 高精度定位方法、系统、无人机及介质。申请人为深圳职业技术大学，我是共同发明人之一。图为国家知识产权局受理通知书节选。',ref:'申请号 202611749422.8',project:'qiaohang'},
+ {id:'challenge',type:'竞赛',year:'2026.08',name:'第十五届「挑战杯」广东大学生创业计划竞赛',award:'省级铜奖',note:'智愈方舟 · 上肢偏瘫康复外骨骼机器人',body:'我参与了「智愈方舟」上肢偏瘫康复外骨骼机器人的机械结构分析与控制系统开发，与团队共同获得广东省铜奖。'},
+ {id:'bayhack',type:'竞赛',year:'2026.12',name:'大湾区黑客松 · BayHack',award:'健康医疗第 3 名 · 入选',note:'灵语桥 · EchoMed 常安 · C8',body:'评审与观众投票报告显示，灵语桥获 116 票，健康医疗类别综合成绩 69.78 分，排名第 3，入选。图为报告第 5 页 C8 行节选。',project:'lingyu-bridge-bayhack'},
+ {id:'shuwei',type:'竞赛',year:'2026.07',name:'第十一届数维杯大学生数学建模挑战赛',award:'本科生组三等奖',note:'春季赛 · 深圳职业技术大学',body:'我与吴杰涛、陈俊桦组队参加 2026 年春季赛，获本科生组三等奖，指导教师为李博文。',ref:'队伍编号 SHUWEI2600751'},
+ {id:'modeling',type:'竞赛',year:'2026.12',name:'全国大学生数学建模竞赛广东赛区',award:'本科组三等奖',note:'广东省大学生数学建模竞赛 · A 题《药材的烘干问题》',body:'我与吴杰涛、陈俊桦共同完成 A 题《药材的烘干问题》，获广东省大学生数学建模竞赛暨全国大学生数学建模竞赛广东赛区本科组三等奖。',ref:'证书编号 2604015416'},
+ {id:'scholarship',type:'学业',year:'2026.05',name:'深圳职业技术大学学校奖学金',award:'二等奖学金',note:'2025–2026 学年第一学期',body:'2025–2026 学年第一学期获深圳职业技术大学二等奖学金，证书于 2026 年 5 月颁发。'}
+];
+
